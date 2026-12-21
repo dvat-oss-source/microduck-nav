@@ -425,7 +425,7 @@ class Sim:
           vin, vin_drop_gain: override the draws (parity tests use 7.4 / 0.1)
           init: "stand" (default, DEFAULT_POSE, z = floor + 0.125) | "sit" (standup start)
           ball_xy: (x, y) ball position (Sim(ball=True) or a scene with a ball)
-          ball_for: "kick_right" | "kick_left" place ball in front of that foot (infer_policy offsets)
+          ball_for: kick policy key, place ball in front of that foot (default "kick_right")
           policy: policy key to start with (no hand-off)
           check_spawn: bool (default True) raise if robot spawns in collision / off the floor
         """
@@ -551,7 +551,8 @@ class Sim:
         a = self.fj_qadr
         x, y = float(self.data.qpos[a]), float(self.data.qpos[a + 1])
         yaw = yaw_from_quat(self.data.qpos[a + 3:a + 7])
-        off_y = -BALL_OFFSET_ABS_Y if behavior == "kick_right" else BALL_OFFSET_ABS_Y
+        kind = self._lock.get(behavior, {}).get("kind", behavior)
+        off_y = -BALL_OFFSET_ABS_Y if kind == "kick_right" else BALL_OFFSET_ABS_Y
         return (x + math.cos(yaw) * BALL_OFFSET_X - math.sin(yaw) * off_y,
                 y + math.sin(yaw) * BALL_OFFSET_X + math.cos(yaw) * off_y)
 

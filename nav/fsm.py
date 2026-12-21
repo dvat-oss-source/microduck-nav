@@ -234,8 +234,14 @@ class NavFSM:
                 return False
             if min(default_pos, default_yaw) <= 0 or min(pos_margin, yaw_margin, spread) < 0:
                 return False
-            pos = min(default_pos, budget / 2.0)
-            yaw = min(default_yaw, budget / (2.0 * radius)) if radius > 0 else default_yaw
+            # Reserve both measured minima before sharing the remaining error.
+            # A fixed 50/50 split can reject a feasible stop with yaw to spare.
+            min_pos = pos_margin + np.sqrt(2.0) * spread
+            slack = budget - min_pos - radius * yaw_margin
+            if slack <= 0:
+                return False
+            pos = min(default_pos, min_pos + slack / 2.0)
+            yaw = min(default_yaw, (budget - pos) / radius) if radius > 0 else default_yaw
             if pos <= pos_margin or yaw <= yaw_margin or (pos - pos_margin) / np.sqrt(2.0) <= spread:
                 return False
             self.follower.tol_pos, self.follower.tol_yaw = pos, yaw
@@ -658,7 +664,6 @@ class NavFSM:
                     else:
                         if self.task == 'kick':
                             self._restore_follower_tolerances()  # ordinary stage; precise heading is aligned outside inflation
-                            self.follower.tol_pos = min(self.follower.tol_pos,min(self.contracts['kick'][self.side]['tol_half']))
                         self.follower.set_path(self._to_exact_goal(result.poses))
                         self.state = 'follow'
                 elif (getattr(result, 'reason', '') == 'timeout_partial' and len(result.poses) > 1
@@ -728,8 +733,9 @@ class NavFSM:
                     from .skills import kick_direction_budget,wrap,KICK_RETARGET_M
                     moved = (self._kick_approach is not None and
                         np.linalg.norm(np.asarray(self.target_xy)-self._kick_approach.ref_ball) > KICK_RETARGET_M)
-                    direction_ok = abs(wrap(pose_after[2]+c.get('direction_bias_rad',0.)-self.direction)) <= kick_direction_budget(c)
-                    if moved or not direction_ok or not kick_precondition(pose_after,self.target_xy,self.side,self.contracts)[0]:
+                    valid, error = kick_precondition(pose_after, self.target_xy, self.side, self.contracts)
+                    yaw_error = abs(wrap(pose_after[2] + c.get('direction_bias_rad', 0.) - self.direction))
+                    if moved or not valid or not yaw_error <= kick_direction_budget(c, error):
                         self.sim.force_switch(self.sim.initial_policy_key)
                         if moved:
                             self.state = 'kick_wait_ball'

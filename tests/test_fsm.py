@@ -1,3 +1,4 @@
+import pytest
 from types import SimpleNamespace
 import numpy as np
 from nav.fsm import PLAN_MAX_EXPANSIONS, NavFSM
@@ -164,11 +165,12 @@ def test_partial_plan_without_progress_fails(monkeypatch):
     assert fsm.state == 'fail' and fsm.reason == 'plan_incomplete'
 
 
-def test_kick_precision_respects_contract_and_restores_navigation_defaults():
+@pytest.mark.parametrize("spread", [.004, .00857])
+def test_kick_precision_respects_contract_and_restores_navigation_defaults(spread):
     follower = Follower()
     follower.tol_pos, follower.tol_yaw = .05, np.deg2rad(10)
     follower.pos_margin, follower.yaw_margin = .002, np.deg2rad(2)
-    follower.model = SimpleNamespace(stop_spread=.004)
+    follower.model = SimpleNamespace(stop_spread=spread)
     contract = {'kick': {'right': {'supported': True, 'target_trunk': [.095, -.037],
                                   'tol_half': [.025, .025]}}}
     fsm = NavFSM(Sim(), None, None, follower, Loc(), contracts=contract)
@@ -215,7 +217,9 @@ def test_kick_stage_preserves_navigation_tolerance_and_refuses_infeasible_contra
     fsm = NavFSM(Sim(), None, None, follower, Loc(), contracts=contracts)
     fsm.start(None, task='kick', target_xy=(1., -.1))
     fsm.tick(SimpleNamespace())
-    assert fsm.state == 'follow' and follower.tol_pos == .025
+    # The stage is a navigation waypoint. The 25 mm box applies at the ball.
+    assert fsm.state == 'follow' and follower.tol_pos == .05
+    assert follower.tol_yaw == np.deg2rad(10)
     fsm.start(None, task='kick', target_xy=(1., -.1))
     assert follower.tol_pos == .05
     side['tol_half'] = [0., .025]

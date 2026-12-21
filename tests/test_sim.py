@@ -264,6 +264,21 @@ def test_provenance_records_lock_entries():
 # ---------------------------------------------------------------------------
 # Hand-off
 # ---------------------------------------------------------------------------
+@pytest.mark.parametrize("key, lateral", [
+    ("kick_right", -0.042), ("kick_right_user", -0.042), ("kick_left", 0.042),
+])
+def test_place_ball_for_kick_policy(key, lateral):
+    from types import SimpleNamespace
+
+    sim = Sim.__new__(Sim)
+    sim._lock = pol.load_lock()
+    sim.fj_qadr, sim.ball_qadr, sim.ball_vadr = 0, 7, 6
+    sim.data = SimpleNamespace(qpos=np.zeros(14), qvel=np.zeros(12))
+    sim.data.qpos[3] = 1.0  # identity trunk rotation
+    sim.place_ball(0, 0, for_kick=key)
+    np.testing.assert_allclose(sim.data.qpos[7:9], [0.09, lateral])
+
+
 def test_switch_policy_handoff():
     s = Sim("flat", "walk")
     s.reset(0, start_pose=(0, 0, 0))

@@ -542,17 +542,43 @@ KICK_STAGE_BACKOFF = 0.25
 KICK_RETARGET_M = 0.02
 
 
-def kick_direction_budget(contract):
-    """Remaining direction budget from successful measured contract-box trials."""
+def kick_direction_budget(contract, error=None):
+    """Reserve the worst measured direction error for the current ball position.
+
+    Trials use offsets from the nominal foot target. The controller reports
+    error from the centre of the fitted box. Without a complete enclosing
+    grid cell, retain the conservative budget for the entire box.
+    """
     measured = contract.get('measured', {})
     box = measured.get('region', {}).get('box')
     if not box:
         return None
-    angles = [abs(float(t['angle_deg'])) for t in measured.get('trials', [])
-              if t.get('success') and t.get('angle_deg') is not None
-              and all(box[axis][0] - 1e-9 <= t['offset'][i] <= box[axis][1] + 1e-9
-                      for i, axis in enumerate(('dx', 'dy')))]
-    return KICK_ANGLE_TOL - math.radians(max(angles)) if angles else None
+    angles = {}
+    for trial in measured.get('trials', []):
+        if not trial.get('success') or trial.get('angle_deg') is None:
+            continue
+        offset = tuple(trial['offset'])
+        if all(box[axis][0] - 1e-9 <= offset[i] <= box[axis][1] + 1e-9
+               for i, axis in enumerate(('dx', 'dy'))):
+            angle = abs(float(trial['angle_deg']))
+            if not math.isfinite(angle):
+                return None
+            angles[offset] = max(angles.get(offset, 0.), angle)
+    if not angles:
+        return None
+    worst = max(angles.values())
+    if error is not None and 'center' in box and len(angles) == box.get('n_cells'):
+        bounds = []
+        for i, centre in enumerate(box['center']):
+            value = centre + error[i]
+            samples = {point[i] for point in angles}
+            lo = max((x for x in samples if x <= value), default=None)
+            hi = min((x for x in samples if x >= value), default=None)
+            bounds.append((lo, hi))
+        corners = {(x, y) for x in bounds[0] for y in bounds[1]}
+        if corners <= angles.keys():
+            worst = max(angles[point] for point in corners)
+    return KICK_ANGLE_TOL - math.radians(worst)
 
 
 def kick_stage_plan(gridmap, pose, ball_xy, direction, contracts=None):
@@ -657,7 +683,12 @@ class KickApproach:
         pre = kick_pre_pose(ball,self.direction,self.side,self.contracts)
         yaw_error = abs(wrap(pose[2]-pre[2]))
         valid, error = kick_precondition(pose,ball,self.side,self.contracts)
-        if self.state == 'advance' and valid and yaw_error <= self.yaw_tol:
+        # Start settling when the measured stopping distance reaches the
+        # target centre, not as soon as the ball enters the far edge.
+        model = self.follower.model
+        stop_distance = model.v_at(model.vx_min) * model.stop_per_v
+        if (self.state == 'advance' and valid and error[0] <= stop_distance
+                and yaw_error <= kick_direction_budget(self.contract, error)):
             self.state = 'ready'
             self.events.append(dict(t=float(t),event='ready',error=list(map(float,error)),
                                     yaw_error=float(yaw_error)))
@@ -696,6 +727,10 @@ class KickApproach:
                 lateral = float((mean_xy-np.asarray(pre[:2])) @ np.array([-math.sin(axis_yaw),math.cos(axis_yaw)]))
                 omega,zeta = float(getattr(self.follower,'omega',1.3)),float(getattr(self.follower,'zeta',.9))
                 lookahead = max(.1,model.v_at(model.vx_min)/omega)
+                # Fade lateral steering over the last lookahead so the walker
+                # arrives facing the kick direction instead of chasing sway.
+                remaining = float((np.asarray(pre[:2]) - mean_xy) @ np.array([math.cos(axis_yaw), math.sin(axis_yaw)]))
+                lateral *= np.clip(remaining / lookahead, 0., 1.)
                 desired = axis_yaw-float(np.clip(math.atan2(lateral,lookahead),-math.pi/6,math.pi/6))
                 wz = float(np.clip(2.*omega*zeta*wrap(desired-heading),-model.w_turn_max,model.w_turn_max))
                 vx,turn,_,_ = model.inverse(model.v_at(model.vx_min),wz,
