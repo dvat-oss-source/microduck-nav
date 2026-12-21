@@ -1,0 +1,243 @@
+[
+  {
+    "seed": 10,
+    "approach_m": 0.15,
+    "states": [
+      "follow",
+      "approach",
+      "fail"
+    ],
+    "reason": "pickup_handoff_precondition",
+    "final_pose": [
+      -0.009699912596435906,
+      0.020205475991003776,
+      0.03646260086027807
+    ],
+    "final_policy": "atlantis_walk"
+  },
+  {
+    "seed": 11,
+    "approach_m": 0.15,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      0.005774822778945392,
+      0.0007876382165579414,
+      0.04350028718662958
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.2021780584514712,
+    "drift_m": 0.0038686070980086915,
+    "held_steps": 51,
+    "tilt_deg": 1.680101279160386,
+    "released": true,
+    "released_height_m": 0.011714587599649528
+  },
+  {
+    "seed": 12,
+    "approach_m": 0.15,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      -0.004524837764202904,
+      0.010808911848163709,
+      -0.10683784552211513
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.2120523225037322,
+    "drift_m": 0.002934388094726054,
+    "held_steps": 51,
+    "tilt_deg": 1.7083005258338613,
+    "released": true,
+    "released_height_m": 0.011714587599539458
+  },
+  {
+    "seed": 13,
+    "approach_m": 0.15,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      -0.009258451129409342,
+      0.0029090939028656128,
+      0.07858920738138761
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.21038053230264198,
+    "drift_m": 0.003934995873625899,
+    "held_steps": 51,
+    "tilt_deg": 1.2899977129127003,
+    "released": true,
+    "released_height_m": 0.011714587599477043
+  },
+  {
+    "seed": 14,
+    "approach_m": 0.15,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      -0.00951041778805297,
+      0.0026671559730891523,
+      0.017278653449472662
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.21200962797091794,
+    "drift_m": 0.0031809752592461197,
+    "held_steps": 51,
+    "tilt_deg": 1.1858542019464415,
+    "released": true,
+    "released_height_m": 0.011714587599544631
+  },
+  {
+    "seed": 10,
+    "approach_m": 0.4,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      -0.003321674742723675,
+      0.0034722071072022906,
+      0.05857353768656949
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.20445877958528264,
+    "drift_m": 0.002681462704349305,
+    "held_steps": 51,
+    "tilt_deg": 1.3265226644454393,
+    "released": true,
+    "released_height_m": 0.011714587599433815
+  },
+  {
+    "seed": 11,
+    "approach_m": 0.4,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      -0.005350806415180028,
+      0.016774423029263533,
+      -0.04351933886610438
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.2139499909216962,
+    "drift_m": 0.0014604975260355752,
+    "held_steps": 50,
+    "tilt_deg": 1.650545984382489,
+    "released": true,
+    "released_height_m": 0.011714587599223471
+  },
+  {
+    "seed": 12,
+    "approach_m": 0.4,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      -0.003578089127302369,
+      0.012962586653647568,
+      -0.07442731302837123
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.21290027650094231,
+    "drift_m": 0.0036295913250271538,
+    "held_steps": 50,
+    "tilt_deg": 1.4901958006436333,
+    "released": true,
+    "released_height_m": 0.011714587599555798
+  },
+  {
+    "seed": 13,
+    "approach_m": 0.4,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      -0.005422718087978791,
+      0.0012252355357199039,
+      0.19253487108662198
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.20457797720807933,
+    "drift_m": 0.0031224905172610516,
+    "held_steps": 50,
+    "tilt_deg": 1.3231448835025361,
+    "released": true,
+    "released_height_m": 0.011714587599433212
+  },
+  {
+    "seed": 14,
+    "approach_m": 0.4,
+    "states": [
+      "follow",
+      "approach",
+      "skill",
+      "settle",
+      "done"
+    ],
+    "reason": null,
+    "final_pose": [
+      -0.011041430125268724,
+      0.00786645412195975,
+      0.008977092375331138
+    ],
+    "final_policy": "atlantis_walk",
+    "both_pads": true,
+    "lift_m": 0.21272333972333218,
+    "drift_m": 0.0037037522209568195,
+    "held_steps": 50,
+    "tilt_deg": 1.1586033995055987,
+    "released": true,
+    "released_height_m": 0.011714587599588334
+  }
+]

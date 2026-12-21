@@ -140,7 +140,7 @@ class NavFSM:
             from .pickup import Pickup
             from .mapping import overlay_discs
             self.pickup = Pickup(self.sim, self.target_observer,
-                                 lambda: self.localizer.update(self.sim), self.direction)
+                                 lambda: self.localizer.update(self.sim), self.direction, self.target_body)
             error = self.pickup.validate()
             if error:
                 self._fail(error)
@@ -718,6 +718,11 @@ class NavFSM:
                 if target is None or np.linalg.norm(target[:2] - self.target_xy) > 0.02:
                     self._fail('pickup_target_moved' if target is not None else 'pickup_target_lost')
                     return np.zeros(3), self.state
+                if self.pickup.gripper and self.sim.initial_policy_key == 'atlantis_walk':
+                    from .pickup import straight_run_in
+                    command = straight_run_in(self.pickup, pose, self.goal, self._planning_map)
+                    if command is not None and command[0] > 0:
+                        return command, self.state
                 if self.pickup.aligned(pose, target):
                     # Stop at a reachable pose. The handoff waits for stillness and rechecks reach.
                     self.state = 'approach'
