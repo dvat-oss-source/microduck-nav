@@ -85,9 +85,12 @@ class EpisodeRunner:
     data_dir: str = str(ROOT / "data")
     follower_reports_dir: str | None = None
     ablation: str = "legacy"
+    attempt_pickup: bool = False
 
     def __post_init__(self):
         check_ablation(self.ablation, self.mode)
+        if self.attempt_pickup and (self.mode != 'gt' or self.dynamics != 'training'):
+            raise ValueError("pickup trials require gt XYZ observation and training dynamics")
 
     def __call__(self, task):
         self.partial_trace = None
@@ -172,10 +175,12 @@ class EpisodeRunner:
                                       "camera_renders": getattr(getattr(localizer, "camera", None), "n_renders", 0),
                                       "completion_events": list(getattr(fsm,"localization_events",[])),
                                       "final_quality": localizer.quality() if hasattr(localizer,'quality') else None},
+                     "pickup": dict(fsm.pickup.metrics, target_source=fsm.target_source)
+                               if getattr(fsm, "pickup", None) else None,
                      "kick_approach": {"events":list(getattr(fsm,"kick_events",[])),
                          "runin_events":list(getattr(getattr(fsm,"_kick_approach",None),"events",[])),
                          "target_source":getattr(fsm,"target_source",None)},
-                     "target_source": "frozen surveyed object placement; no visual object detector",
+                     "target_source": getattr(fsm, "target_source", None),
                      "provenance": provenance}
             if error:
                 trace.update(error=error, traceback=error_tb)
@@ -208,7 +213,8 @@ class EpisodeRunner:
                 goal = [float(target[0]), float(target[1]), heading]
             objects = []
             target_name = task.get('ball_body',task.get('target_body'))
-            if kind == 'kick':
+            pickup = kind == 'pick' and self.attempt_pickup
+            if kind == 'kick' or pickup:
                 for name, placement in task.get('object_poses',{}).items():
                     if name == target_name:
                         continue
@@ -222,6 +228,8 @@ class EpisodeRunner:
             target_source = ('current simulator object observation (GT mode)' if self.mode == 'gt' else
                              'frozen surveyed target; displacement is unobservable without an object detector')
             observer = (lambda: sim.data.xpos[body,:2].copy()) if kind == 'kick' and self.mode == 'gt' else None
+            if pickup:
+                observer = lambda: sim.data.xpos[body].copy()
             look_heading = anchor_fn = None
             if ablation["look"]:
                 from .fsm import ACTIVE_LOOK_JSON
@@ -238,7 +246,8 @@ class EpisodeRunner:
             fsm = NavFSM(sim,gm,primitives,follower,localizer,target_observer=observer,
                          free_objects=objects,target_body=target_name,target_source=target_source,
                          look_heading=look_heading, anchor_fn=anchor_fn, active_look=ablation["look"])
-            fsm.start(goal, task=kind, target_xy=target, direction=task.get("direction", 0.0))
+            fsm.start(goal, task="pickup" if pickup else kind, target_xy=target,
+                      direction=heading if pickup else task.get("direction", 0.0))
             last_state, obs = None, None
             last_cmd = np.zeros(3)                  # command last passed to sim.step (what the localizer integrates)
             timeout = max(float(self.max_time), float(task.get("timeout_s", 0.0)),

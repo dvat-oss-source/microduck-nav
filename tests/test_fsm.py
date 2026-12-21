@@ -225,3 +225,80 @@ def test_kick_stage_preserves_navigation_tolerance_and_refuses_infeasible_contra
     side['tol_half'] = [0., .025]
     fsm.tick(SimpleNamespace())
     assert fsm.state == 'fail' and fsm.reason == 'skill_precision_unachievable'
+
+
+def pickup_fsm(monkeypatch):
+    sim = Sim()
+    sim.dynamics = 'training'
+    sim.policy_key = sim.initial_policy_key
+    sim.provenance = lambda: {'dynamics_version': 'cb8561f6_nominal_v2'}
+    sim._lock = {'pick': dict(kind='pick', command_mode='phase', period_s=4., end_phase=.7),
+                 sim.initial_policy_key: dict(kind='walk')}
+    monkeypatch.setattr('nav.policies.verified_entry', lambda key, lock: lock[key])
+    sim.force_switch = lambda key: setattr(sim, 'policy_key', key)
+
+    def switch(key):
+        sim.force_switch(key)
+        return True
+
+    sim.switch_policy = switch
+    target = np.array([.108, 0., .035])
+    follower = Follower()
+    follower.tol_pos, follower.tol_yaw = .05, .18
+    follower.pos_margin, follower.yaw_margin = .002, .035
+    follower.model = SimpleNamespace(stop_spread=.001)
+    follower.compute = lambda pose, vel: (np.zeros(3), 'done')
+    monkeypatch.setattr('nav.fsm.plan', lambda *args, **kw:
+                        SimpleNamespace(complete=True, poses=[(.01, 0., 0.)], plan_time_s=.01))
+    fsm = NavFSM(sim, None, None, follower, Loc(), contracts={'pick': {'supported': False}},
+                 target_observer=lambda: target.copy())
+    fsm.start(None, task='pickup', target_xy=target[:2])
+    assert fsm.tick(None)[1] == 'follow'
+    np.testing.assert_allclose(follower.poses[-1], np.zeros(3))
+    assert fsm.tick(None)[1] == 'approach'
+    return fsm, target
+
+
+@pytest.mark.parametrize('lift,expected', [(0., 'not_lifted'), (.025, None)])
+def test_pickup_checks_sustained_lift(monkeypatch, lift, expected):
+    fsm, target = pickup_fsm(monkeypatch)
+    sim = fsm.sim
+    assert fsm.tick(None)[1] == 'skill' and sim.policy_key == 'pick'
+    sim.skill_done = True
+    assert fsm.tick(None)[1] == 'settle' and sim.policy_key == sim.initial_policy_key
+    target[2] += lift
+    for i in range(1, 51):
+        sim.t = .02 * i
+        fsm.tick(None)
+    assert fsm.reason == expected
+    assert fsm.state == ('fail' if expected else 'done')
+    fsm.start((0., 0., 0.))
+    assert fsm.pickup is None and fsm.follower.tol_pos == .05
+
+
+def test_pickup_rechecks_after_handoff(monkeypatch):
+    fsm, target = pickup_fsm(monkeypatch)
+
+    def switch(key):
+        fsm.sim.force_switch(key)
+        target[0] += .05
+        return True
+
+    fsm.sim.switch_policy = switch
+    assert fsm.tick(None)[1] == 'fail'
+    assert fsm.reason == 'pickup_handoff_precondition'
+    assert fsm.sim.policy_key == fsm.sim.initial_policy_key and fsm.skill_start_index is None
+
+
+def test_pickup_bounce_and_invalid_observation(monkeypatch):
+    fsm, target = pickup_fsm(monkeypatch)
+    assert fsm.tick(None)[1] == 'skill'
+    fsm.sim.skill_done = True
+    assert fsm.tick(None)[1] == 'settle'
+    fsm.sim.t = 1.
+    target[2] += .03
+    assert fsm.tick(None)[1] == 'fail' and fsm.reason == 'not_lifted'
+    fsm, target = pickup_fsm(monkeypatch)
+    target[2] = np.nan
+    assert fsm.tick(None)[1] == 'fail' and fsm.reason == 'pickup_precondition'
+    assert fsm.sim.policy_key == fsm.sim.initial_policy_key
