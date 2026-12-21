@@ -113,8 +113,8 @@ class NavFSM:
 
     def start(self, goal, task='nav', target_xy=None, direction=0):
         self._restore_follower_tolerances()
-        if task not in ('nav', 'kick', 'pick'):
-            raise ValueError('task must be nav, kick or pick')
+        if task not in ('nav', 'kick', 'pick', 'pickup'):
+            raise ValueError('task must be nav, kick, pick or pickup')
         if task != 'nav' and target_xy is None:
             raise ValueError('skill task requires target_xy')
         self.task, self.target_xy, self.direction = task, target_xy, float(direction)
@@ -135,7 +135,20 @@ class NavFSM:
         if self._follower_default_cruise is not None:
             self.follower.cruise = self._follower_default_cruise
         self.state = 'plan'
-        if task != 'nav':
+        self.pickup = None
+        if task == 'pickup':
+            from .pickup import Pickup
+            from .mapping import overlay_discs
+            self.pickup = Pickup(self.sim, self.target_observer,
+                                 lambda: self.localizer.update(self.sim), self.direction, self.target_body)
+            error = self.pickup.validate()
+            if error:
+                self._fail(error)
+                return
+            if self.gridmap is not None:
+                self._planning_map = overlay_discs(self.gridmap, self.free_objects)
+                self.follower.gridmap = self._planning_map
+        elif task != 'nav':
             error = self._skill_contract_error(task)
             if error:
                 self._fail(error)
@@ -258,7 +271,8 @@ class NavFSM:
         g = self.goal
         if g is None or len(g) < 3 or g[2] is None:
             return P
-        free = self.gridmap is None or not self.gridmap.is_lethal(float(g[0]), float(g[1]))
+        gm = self._planning_map if self.task == 'pickup' else self.gridmap
+        free = gm is None or not gm.is_lethal(float(g[0]), float(g[1]))
         if not free:
             return P
         P[-1] = (float(g[0]), float(g[1]), float(g[2]))
@@ -596,6 +610,11 @@ class NavFSM:
             self._note_fixes(float(self.sim.t))
         frame = self.localizer.last_sensor_frame
         tilt, height = sensor_safety(frame, self.localizer.kin)
+        if self.pickup is not None and self.state in ('approach', 'skill', 'settle'):
+            self.state = self.pickup.tick(pose, tilt)
+            self.reason = self.pickup.reason
+            self.skill_start_index = self.pickup.onset
+            return np.zeros(3), self.state
         if tilt > np.deg2rad(60) and self.state not in ('recover',):
             error = self._skill_contract_error('recover')
             if error:
@@ -638,6 +657,13 @@ class NavFSM:
                 if self.task == 'kick':
                     if not self._prepare_kick(pose):
                         return np.zeros(3), self.state
+                elif self.pickup is not None:
+                    target = self.pickup.target()
+                    if target is None or not np.isfinite(self.direction):
+                        self._fail('pickup_target_lost')
+                        return np.zeros(3), self.state
+                    self.target_xy = target[:2]
+                    self.goal = pick_pre_pose(self.target_xy, self.direction, self.pickup.geometry)
                 else:
                     self.goal = pick_pre_pose(self.target_xy, self.direction, self.contracts)
             if self.goal is None:
@@ -664,6 +690,15 @@ class NavFSM:
                     else:
                         if self.task == 'kick':
                             self._restore_follower_tolerances()  # ordinary stage; precise heading is aligned outside inflation
+                        if self.pickup is not None:
+                            # Reserve 10 mm translation and <10 mm yaw-induced tip error.
+                            self.follower.tol_pos = min(self.follower.tol_pos, 0.010)
+                            self.follower.tol_yaw = min(self.follower.tol_yaw, np.deg2rad(5))
+                            if (self.follower.tol_pos <= self.follower.pos_margin
+                                    + np.sqrt(2.) * self.follower.model.stop_spread
+                                    or self.follower.tol_yaw <= self.follower.yaw_margin):
+                                self._fail('skill_precision_unachievable')
+                                return np.zeros(3), self.state
                         self.follower.set_path(self._to_exact_goal(result.poses))
                         self.state = 'follow'
                 elif (getattr(result, 'reason', '') == 'timeout_partial' and len(result.poses) > 1
@@ -678,6 +713,21 @@ class NavFSM:
                     self._fail('plan_incomplete')   # cause kept in plan_log[-1]['reason']
             return np.zeros(3), self.state
         if self.state == 'follow':
+            if self.pickup is not None and self._segment_complete:
+                target = self.pickup.target()
+                if target is None or np.linalg.norm(target[:2] - self.target_xy) > 0.02:
+                    self._fail('pickup_target_moved' if target is not None else 'pickup_target_lost')
+                    return np.zeros(3), self.state
+                if self.pickup.gripper and self.sim.initial_policy_key == 'atlantis_walk':
+                    from .pickup import straight_run_in
+                    command = straight_run_in(self.pickup, pose, self.goal, self._planning_map)
+                    if command is not None and command[0] > 0:
+                        return command, self.state
+                if self.pickup.aligned(pose, target):
+                    # Stop at a reachable pose. The handoff waits for stillness and rechecks reach.
+                    self.state = 'approach'
+                    self._cmd = np.zeros(3)
+                    return self._cmd.copy(), self.state
             if self._active_look_enabled() and self.anchors and self.task == 'nav':
                 request = self._anchor_hook(pose)
                 if request is not None:

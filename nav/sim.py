@@ -78,6 +78,7 @@ HANDOFF_TIMEOUT_S = 3.0
 # Bump whenever training-mode physics changes: envelopes / primitives / follower gates / skill
 # contracts / traces record sim.provenance()["dynamics_version"] and must be re-measured on change.
 TRAINING_DYNAMICS_VERSION = "cb8561f6_nominal_v2"
+GRIPPER_DYNAMICS_VERSION = TRAINING_DYNAMICS_VERSION + "_parallel_gripper_v1"
 # Terrain contact softening of the training env (play cfg of Mjlab-Velocity2-Rough-Backlash):
 # upstream/rl_cb8561f6/src/mjlab_microduck/tasks/microduck_velocity_env_cfg.py:151-169
 # (_soften_terrain_contacts, installed as cfg.scene.spec_fn at :778 when rough=True) sets these on
@@ -190,7 +191,7 @@ def training_frictionloss(ctl, model, data) -> np.ndarray:
     return fl
 
 
-def build_model(xml_path: Path, vin: float, add_ball: bool = False, dynamics: str = "infer"):
+def build_model(xml_path: Path, vin: float, add_ball: bool = False, dynamics: str = "infer", gripper=False, block=False):
     """Port of infer_policy.load_mujoco_with_bam (+ optional ball body).
 
     Position actuators -> torque motors with voltage-bounded forcerange, joint
@@ -264,6 +265,14 @@ def build_model(xml_path: Path, vin: float, add_ball: bool = False, dynamics: st
                 joint.solref_friction = BAM_STIFF_SOLREF_FRICTION
                 joint.solimp_friction = BAM_STIFF_SOLIMP_FRICTION
                 break
+    if gripper or block:
+        from .gripper import add_gripper, add_block
+        if dynamics != "training":
+            raise ValueError("gripper experiments require training dynamics")
+        if gripper:
+            add_gripper(spec)
+        if block:
+            add_block(spec)
     model = spec.compile()
     model.opt.timestep = TIMESTEP
     if dynamics == "training":
@@ -285,7 +294,7 @@ class Sim:
 
     def __init__(self, scene_xml: str = "apartment", policy_key: str = "walk",
                  lock_path=_pol.DEFAULT_LOCK_PATH, ball: bool = False, record: bool = True,
-                 allow_rejected: bool = False, dynamics: str = "infer"):
+                 allow_rejected: bool = False, dynamics: str = "infer", gripper=False, block=False):
         from bam.mujoco import MujocoController
 
         self.scene_xml = str(scene_path(scene_xml))
@@ -300,8 +309,13 @@ class Sim:
         self._ball_requested = ball
         nominal_vin = 7.4
         self.model, self.bam_model, self._act_names, self._kt, self._R = build_model(
-            Path(self.scene_xml), nominal_vin, add_ball=ball, dynamics=dynamics)
+            Path(self.scene_xml), nominal_vin, add_ball=ball, dynamics=dynamics, gripper=gripper, block=block)
         self.data = mujoco.MjData(self.model)
+        self.gripper = None
+        if gripper:
+            from .gripper import Gripper
+            self.gripper = Gripper(self.model, self.data)
+        self.has_block = block
         self.bam_ctrl = MujocoController(self.bam_model, self._act_names, self.model, self.data,
                                          vin_drop_gain=None, vin_min=BAM_VIN_MIN)
         if dynamics == "training":
@@ -320,13 +334,14 @@ class Sim:
         self._dof_damping0 = m.dof_damping.copy()
         self._act_ids = np.array([m.actuator(n).id for n in self._act_names])
 
-        self.n_joints = m.nu
-        self.joint_qpos_indices = [int(m.jnt_qposadr[m.actuator_trnid[i, 0]]) for i in range(m.nu)]
-        self.joint_qvel_indices = [int(m.jnt_dofadr[m.actuator_trnid[i, 0]]) for i in range(m.nu)]
+        # The optional finger servos are independent of the 14D BAM policy.
+        self.n_joints = len(self._act_names)
+        self.joint_qpos_indices = [int(m.jnt_qposadr[m.actuator_trnid[i, 0]]) for i in self._act_ids]
+        self.joint_qvel_indices = [int(m.jnt_dofadr[m.actuator_trnid[i, 0]]) for i in self._act_ids]
         self.backlash_qpos_indices = []
         self.backlash_qvel_indices = []
         if dynamics == "training":
-            for i in range(m.nu):
+            for i in self._act_ids:
                 name = m.joint(m.actuator_trnid[i, 0]).name
                 j = m.joint(f"passive_{name}_backlash").id
                 self.backlash_qpos_indices.append(int(m.jnt_qposadr[j]))
@@ -408,8 +423,10 @@ class Sim:
 
     def provenance(self) -> dict:
         """What a run must record: scene + every lock entry used."""
+        version = GRIPPER_DYNAMICS_VERSION if self.gripper else TRAINING_DYNAMICS_VERSION
         return {"scene_xml": self.scene_xml, "dynamics": self.dynamics,
-                "dynamics_version": TRAINING_DYNAMICS_VERSION if self.dynamics == "training" else "infer_policy_v1",
+                "gripper": self.gripper is not None, "pickup_block": self.has_block,
+                "dynamics_version": version if self.dynamics == "training" else "infer_policy_v1",
                 "lock_path": str(self.lock_path),
                 "policies": dict(self.lock_entries_used), "params": dict(self.params)}
 
