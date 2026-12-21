@@ -7,5 +7,7 @@ Simulation-only navigation stack for a small bipedal robot (CPU MuJoCo + BAM): m
 - `tests/` — test suite
 - `CONTRACTS.md` — interface spec; `policies.lock.json` — policy registry
 - `reports/` — final reports
+- `nav/actions/` — action library: heuristic behaviours, learned-skill wrappers, behaviour trees, task planner, executor ([docs/ACTIONS.md](docs/ACTIONS.md))
+- `docs/NEW_POLICIES.md` — training plan for new policies
 
 Large artifacts (seed sets, traces, models, videos under `data/` and `reports/`) are not included.

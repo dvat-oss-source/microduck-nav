@@ -8,5 +8,6 @@ __pycache__/
 *.pt
 *.onnx
 data/
+data
 MUJOCO_LOG.TXT
 .serena/
