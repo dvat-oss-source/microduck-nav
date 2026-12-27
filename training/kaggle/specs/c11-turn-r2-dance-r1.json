@@ -1,0 +1,49 @@
+{
+  "label": "c11-turn-r2-dance-r1",
+  "deadline_s": 9000,
+  "plastic_gears": false,
+  "preflight": false,
+  "slots": [
+    {
+      "gpu": 0,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "turn_fast",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": {
+            "file": "turn_fast__c08__model_1998.pt"
+          },
+          "extra_args": []
+        }
+      ]
+    },
+    {
+      "gpu": 1,
+      "steps": [
+        {
+          "kind": "smoke",
+          "task": "dance_steps",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "train",
+          "task": "dance_steps",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": {
+            "file": "dance_steps__c05__model_999.pt"
+          },
+          "extra_args": []
+        }
+      ]
+    }
+  ]
+}

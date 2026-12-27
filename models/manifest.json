@@ -1,0 +1,397 @@
+[
+ {
+  "file": "skills/bow_deep/c05_model_999.onnx",
+  "bytes": 802843,
+  "sha256": "4cf8577c48aafb7b94a6c3e98ed4b0d90bb90603902f3af75d7178d5ed52e1be"
+ },
+ {
+  "file": "skills/bow_deep/c09_model_1998.onnx",
+  "bytes": 802847,
+  "sha256": "9e9cf5f4b754520cf6c2ae2c02b8e57abc22990421fd6bcf60093bf25742785e"
+ },
+ {
+  "file": "skills/bow_deep/c12.onnx",
+  "bytes": 802829,
+  "sha256": "752b86082281b20774a89af074db72d0e699651886120b22612fb596e3ddeefd"
+ },
+ {
+  "file": "skills/bow_deep/pc_r3.onnx",
+  "bytes": 802765,
+  "sha256": "a6cc2b0a288bd7d23e47740ebd4cc337ed768d4d16ffccb886196d8dfebc1c98"
+ },
+ {
+  "file": "skills/bow_deep/pc_r4.onnx",
+  "bytes": 802765,
+  "sha256": "0d1b4a7e7e49de370ba680f4b127d4bf56e0854ecda30c5f066cc9b7c64d5997"
+ },
+ {
+  "file": "skills/carry_walk/c07_model_1998.onnx",
+  "bytes": 802867,
+  "sha256": "5149f8af7e3614ad3b30bda2d6b41fa5ac8789713a0c083a9259f6fb26ae2135"
+ },
+ {
+  "file": "skills/carry_walk/c10_model_10998.onnx",
+  "bytes": 802875,
+  "sha256": "1312eb2f70822fb906882ca21a8d980f8b123a9729bea770ec6924ba93a5e735"
+ },
+ {
+  "file": "skills/carry_walk/model_999.onnx",
+  "bytes": 802867,
+  "sha256": "44a302d0d1817e3286cd95a433079a87dfa1a2acd4b057b74ead5b83a6e65bd8"
+ },
+ {
+  "file": "skills/carry_walk/walkinit_model_9999.onnx",
+  "bytes": 802804,
+  "sha256": "f129c6ea0b9566102162fa40198e6e25e9495860a49ed5d21f5472ae411d7c29"
+ },
+ {
+  "file": "skills/dance_steps/c05_model_999.onnx",
+  "bytes": 802852,
+  "sha256": "6fa113b4de4c998abf46e73f5cf9663fe88bc4496b8694958e275dd081459c62"
+ },
+ {
+  "file": "skills/dance_steps/c09_model_999.onnx",
+  "bytes": 802854,
+  "sha256": "584a98eeed3b27596b185dc160bafce240653dc7be6672116bcc2a077970c9d9"
+ },
+ {
+  "file": "skills/dance_steps/c11_model_1998.onnx",
+  "bytes": 802856,
+  "sha256": "0addb5395e61b01fc7eb2f8b66dbcba4a3f92d7bf6b0ca320cbfdc2be344aa3c"
+ },
+ {
+  "file": "skills/dance_steps/pc_r3.onnx",
+  "bytes": 802770,
+  "sha256": "458e644686fb53e8b19ab05293dd12b3ff7377e448e2a43c31cc7e37bea9bd63"
+ },
+ {
+  "file": "skills/dance_steps/pc_r4.onnx",
+  "bytes": 802770,
+  "sha256": "951c736c8d24dad3b998e21f38e84fa08301f846df338eb2fc6a06596f95011a"
+ },
+ {
+  "file": "skills/deep_squat/c04_model_999.onnx",
+  "bytes": 802849,
+  "sha256": "f1b3c8df8d341299bdaf86295bc80bda1114f51929d2e0a7545e88ce110dbcab"
+ },
+ {
+  "file": "skills/deep_squat/c10_model_1998.onnx",
+  "bytes": 802856,
+  "sha256": "e6b20c16d67794da714fc039ad9b6d90f2aef061e859935f9191fde9670257d6"
+ },
+ {
+  "file": "skills/grasp_v2/c06_model_999.onnx",
+  "bytes": 802839,
+  "sha256": "4c3e198538c612d8371be09c5c72da7db773d07839094028d4a9e91ddbf753bc"
+ },
+ {
+  "file": "skills/grasp_v3/c06_model_850.onnx",
+  "bytes": 802839,
+  "sha256": "cfbec18fce775a428b7f180c53c715a45d8d055d6205ba07db5a150a2dd3c229"
+ },
+ {
+  "file": "skills/kick_from_walk/c01_8192_model_999.onnx",
+  "bytes": 802865,
+  "sha256": "e02abeae0e57ad558053988ddeb462a6426b392ca249ef3e2ab361fce0830f13"
+ },
+ {
+  "file": "skills/kick_from_walk/c03_model_1998.onnx",
+  "bytes": 802874,
+  "sha256": "b94517e800858d750d13673e29feaa1e733716187d3ac294856dd9cd6ee7e712"
+ },
+ {
+  "file": "skills/kick_from_walk/model_999.onnx",
+  "bytes": 802871,
+  "sha256": "2b2c850edea390492fd26db6963a08babe61f70c10d613a2c033f531817aaef4"
+ },
+ {
+  "file": "skills/lie_down/c04_model_300.onnx",
+  "bytes": 802843,
+  "sha256": "13c8ef21097122a9998f50a0b5d2ee622b988eeae6b451eb9ba252f34a641e7d"
+ },
+ {
+  "file": "skills/lie_down/c08_model_999.onnx",
+  "bytes": 802844,
+  "sha256": "0627bf6cb320690eb8a2de1cf9a5b196f209ec4cad73c1ecdd5043cbf73fc010"
+ },
+ {
+  "file": "skills/lie_down/c12.onnx",
+  "bytes": 802827,
+  "sha256": "51de41dc798ef334084cf74b4048b61caf09d12f07185dece965c05f35820901"
+ },
+ {
+  "file": "skills/pick_from_walk/c07_model_1998.onnx",
+  "bytes": 802862,
+  "sha256": "97231bf1448726de39bbcb49a4e8a25837e9d11e57d9b43e658872d44f60e28c"
+ },
+ {
+  "file": "skills/pick_from_walk/model_999.onnx",
+  "bytes": 802862,
+  "sha256": "36e12820b20b1b82e6703f9588bbb671c87aeaa2cda3e4a587f70bec3af07f3b"
+ },
+ {
+  "file": "skills/pick_from_walk/pc_r2.onnx",
+  "bytes": 802772,
+  "sha256": "6a8e9a72451fed338286cf755a2869c6652b991a6959ed91c2795ff5ed7b7e2b"
+ },
+ {
+  "file": "skills/pick_from_walk/pc_r3.onnx",
+  "bytes": 802772,
+  "sha256": "688d45f62e3fa09c375832d9e8c0a7ea177eadcc6b6a7a105ab1e59ae9901e78"
+ },
+ {
+  "file": "skills/turn_fast/c03_model_999.onnx",
+  "bytes": 802870,
+  "sha256": "df353ebe4bf46dea014e23e5acc4c74af78f8303f08c84e067cf965d878e4077"
+ },
+ {
+  "file": "skills/turn_fast/c08_model_1150.onnx",
+  "bytes": 802866,
+  "sha256": "0b35cf6e217560bf0505c755e39233df8bdd07dc3b0dca22e6fa69b2664b838a"
+ },
+ {
+  "file": "skills/turn_fast/c08_model_1250.onnx",
+  "bytes": 802866,
+  "sha256": "2c3633d73b6baad57204b9552401a45753961553d1e76419108f4b70e870e1a0"
+ },
+ {
+  "file": "skills/turn_fast/c08_model_1350.onnx",
+  "bytes": 802866,
+  "sha256": "91f9ce2241afa3c79d703468c7575c6e0ceb9964e893b29517fd01a468c6985d"
+ },
+ {
+  "file": "skills/turn_fast/c08_model_1450.onnx",
+  "bytes": 802866,
+  "sha256": "4a233536f5bbd7c6028d50b1a794ea64cc711d3f8525baf390344fb1da2f0bfe"
+ },
+ {
+  "file": "skills/turn_fast/c08_model_1998.onnx",
+  "bytes": 802866,
+  "sha256": "05dc8d64610b050501922e381eaafa85cd10a07350af63140b4e408db715e6c4"
+ },
+ {
+  "file": "skills/turn_fast/c11_model_2997.onnx",
+  "bytes": 802867,
+  "sha256": "c26004b2c32b5749efe2300e83f1850187a5531f90bd6148a21925e80bd812b9"
+ },
+ {
+  "file": "skills/turn_fast/model_999.onnx",
+  "bytes": 802869,
+  "sha256": "856cff3f5ce13cfc56d4a6595cb67f405d57d0c47033e356110f9bd58a9c650d"
+ },
+ {
+  "file": "skills/turn_fast/pc_4096fp16_s1.onnx",
+  "bytes": 802791,
+  "sha256": "d53dc36dd25b0d9ec1d3f1b4ff1e35af055f2bd8b0453003ab4257a7a96834da"
+ },
+ {
+  "file": "skills/turn_fast/pc_fp16_test.onnx",
+  "bytes": 802787,
+  "sha256": "dfa739ddbfebe9dcde8380fc6ce406d30e188c7f67ae166b7fabac8a71b28b43"
+ },
+ {
+  "file": "skills/turn_fast/pc_r3.onnx",
+  "bytes": 802787,
+  "sha256": "4910cc01cdf843a38dc4267202806f52a18dcebcf625bacecd71077d3ede5277"
+ },
+ {
+  "file": "skills/turn_fast/pc_r4.onnx",
+  "bytes": 802787,
+  "sha256": "cbab1e608fa10f500d45c81d64a3289002ab4f8bd4c0995b1fdf6a7f7343d0a5"
+ },
+ {
+  "file": "checkpoints/turn_fast_pc_r4.pt",
+  "bytes": 4894709,
+  "sha256": "4fa424c068e55f7f6b055b75a268e88b86f67c15a7abfb662801c63fcf1f131e"
+ },
+ {
+  "file": "checkpoints/bow_deep_pc_r4.pt",
+  "bytes": 4882229,
+  "sha256": "82fe64fb2c0d4c56f0f6501ba6af40801171bce148b9d39729602a40abc8b026"
+ },
+ {
+  "file": "checkpoints/dance_steps_pc_r4.pt",
+  "bytes": 4882229,
+  "sha256": "a86f2e08b9cd42f663a7e59caa9b2c2a7b7dc61d803726c4a4aa241f2cc50a2d"
+ },
+ {
+  "file": "checkpoints/pick_from_walk_pc_r3.pt",
+  "bytes": 4882229,
+  "sha256": "429f05d0310c68f61d65bdd02c2f314a8d5948dcaf14f1da2485b70827e1bcbd"
+ },
+ {
+  "file": "checkpoints/kick_from_walk_c03.pt",
+  "bytes": 4919093,
+  "sha256": "42935d0331b72b713788996afe8bdde3280397857a4b6aa6c4b9144520649b25"
+ },
+ {
+  "file": "checkpoints/deep_squat_c10.pt",
+  "bytes": 4882037,
+  "sha256": "60a5cec969619bf2363b2bc9a558db11a982d9749b4de1b2f617f6e7cba5903f"
+ },
+ {
+  "file": "checkpoints/carry_walk_c10.pt",
+  "bytes": 4894919,
+  "sha256": "27f79b435f5ae377259a208f9c7ab43e5a8b260e3f0b5e21275a773693ef867b"
+ },
+ {
+  "file": "checkpoints/lie_down_c08.pt",
+  "bytes": 4881955,
+  "sha256": "786f16b9e6523121649b882ee49da9eab8740782b4db4ca82d48f103e4c523d7"
+ },
+ {
+  "file": "checkpoints/lie_down_c12.pt",
+  "bytes": 4881955,
+  "sha256": "8c91866865a3b825a2e861909d7638a33c4bbfea7e9adbbae3e421be5afa74f4"
+ },
+ {
+  "file": "checkpoints/grasp_v2_c06.pt",
+  "bytes": 4881955,
+  "sha256": "380b1b1447ebcb81f6e0ddab8d101ef16725346749598822c684654087cfbfeb"
+ },
+ {
+  "file": "checkpoints/grasp_v3_c06.pt",
+  "bytes": 4881955,
+  "sha256": "e65e0ca7f6c23b665f18825fad5932d14ce2cb5b4cdbb408f9a19f7c2709165b"
+ },
+ {
+  "file": "locked/upstream/policies/alpha_walking.onnx",
+  "bytes": 793705,
+  "sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c"
+ },
+ {
+  "file": "locked/upstream/policies/velstand.onnx",
+  "bytes": 793705,
+  "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+ },
+ {
+  "file": "locked/upstream/policies/alpha_stand.onnx",
+  "bytes": 793705,
+  "sha256": "1569268713e40deea795dd2922dba50d3621e15a872855408b6b1b125b1c094b"
+ },
+ {
+  "file": "locked/upstream/policies/alpha_sitstand.onnx",
+  "bytes": 793695,
+  "sha256": "a6f102d9fd655782ba85bfffe18175c34621da719cffcdd673be7982a06fc254"
+ },
+ {
+  "file": "locked/upstream/policies/alpha_ground_pick.onnx",
+  "bytes": 793685,
+  "sha256": "ffbf5109982ff999b0ba53afe86b9ae731bbec679d67fb7f8ab4c52152c88872"
+ },
+ {
+  "file": "locked/upstream/policies/ball_kick_left.onnx",
+  "bytes": 793685,
+  "sha256": "d6928284dccd3dd61e08bf2f760effa74309fbefd97b2b31afb2a60f526d196a"
+ },
+ {
+  "file": "locked/upstream/policies/ball_kick_right.onnx",
+  "bytes": 793685,
+  "sha256": "147a32c388c6b19111b3ac3b550a9a6dc8b8bf267118af4d8c3712522eedb5af"
+ },
+ {
+  "file": "locked/upstream/policies/roulade.onnx",
+  "bytes": 793685,
+  "sha256": "3d60da08fc13f29c1b57f41977aa898132c0d60042100149d8e775affcbca32b"
+ },
+ {
+  "file": "locked/runs/finished_atlantis/walking/policy.onnx",
+  "bytes": 793706,
+  "sha256": "0afe785643209bee18a1fd5e72a949d7400fcd20b20f575673c52c077875a283"
+ },
+ {
+  "file": "locked/runs/finished_atlantis/sitstand_flat/policy.onnx",
+  "bytes": 793696,
+  "sha256": "9a8f0d868aefa6d45024946093f92a6eb0b0fff3c04261a07315a3eef4be63b4"
+ },
+ {
+  "file": "locked/runs/finished_atlantis/sitstand_rough/policy.onnx",
+  "bytes": 793696,
+  "sha256": "97ba749f6091b799d269373ce552c02e7d9c8368441a3806b175eaf2f10d893d"
+ },
+ {
+  "file": "locked/runs/finished_atlantis/standup_flat/policy.onnx",
+  "bytes": 793706,
+  "sha256": "852cc343306287d36067b513cdb633da2ed704bf1b788c5e04e5f4b9dab1e789"
+ },
+ {
+  "file": "locked/runs/finished_atlantis/groundpick_flat_15000/policy.onnx",
+  "bytes": 793686,
+  "sha256": "2ea5a77258673c6baa1e2acbe2394004466248a7cd72cee58c0504bc596a1c62"
+ },
+ {
+  "file": "locked/runs/atlantis_wip/velstand_rough_ws/2026-11-07_17-04-10_atlantis4_velstand_rough_ws_3000.onnx",
+  "bytes": 793706,
+  "sha256": "d20b1d9b473858b75b87cfb71d84fac3e35ad0422261b661a9cc3320de019243"
+ },
+ {
+  "file": "locked/runs/atlantis_final/roulade_flat_10749.onnx",
+  "bytes": 793686,
+  "sha256": "5414e0c0c5f9693512d9dd61fb712e0cd2e2903bebbe625b74f3303430a52bac"
+ },
+ {
+  "file": "locked/runs/atlantis_final/groundpick_flat_20000run.onnx",
+  "bytes": 793686,
+  "sha256": "38bbc8e21f2b3c50c3506bcd5394e149133af7ed240e79843d633405c62ee31d"
+ },
+ {
+  "file": "locked/runs/atlantis_final/velstand_flat_ws_2999.onnx",
+  "bytes": 793706,
+  "sha256": "bb940b91b10cd33db2c893fc17e9520c1003d832b3c25c7e6b86d4c10e72e756"
+ },
+ {
+  "file": "locked/runs/atlantis_final/velstand_rough_ws_4249.onnx",
+  "bytes": 793706,
+  "sha256": "c92f0033483418779d6bbb16dd3b3537064e759af862b0bc87f52f11e6e46650"
+ },
+ {
+  "file": "locked/runs/atlantis_final/ballkick_right_15749.onnx",
+  "bytes": 793686,
+  "sha256": "c3061ca65498ac65c12eed9dfa1933a0b1133782f3204b7aa17ca7087a303c07"
+ },
+ {
+  "file": "locked/runs/atlantis_final/standup_rough_partial.onnx",
+  "bytes": 793706,
+  "sha256": "d48348eb9a3184307be482b36d599d9ce465330de3ae3587b8743d7cf060c954"
+ },
+ {
+  "file": "locked/runs/atlantis_final/velocity_hard_partial_4750.onnx",
+  "bytes": 793706,
+  "sha256": "131256f8b2f9dc1b78debafa1b0ac4193b640ae81dc50f2718107f2d5846af43"
+ },
+ {
+  "file": "locked/runs/atlantis_final/velocity_hard_4250.onnx",
+  "bytes": 793706,
+  "sha256": "d57501fa7fc196d012b0aa9cd3f99a843164d5ea49ae69da781e11f4a6ddba39"
+ },
+ {
+  "file": "locked/runs/mouth_v1/kick_from_walk_c03.onnx",
+  "bytes": 802874,
+  "sha256": "b94517e800858d750d13673e29feaa1e733716187d3ac294856dd9cd6ee7e712"
+ },
+ {
+  "file": "locked/runs/mouth_v1/deep_squat_c10.onnx",
+  "bytes": 802856,
+  "sha256": "e6b20c16d67794da714fc039ad9b6d90f2aef061e859935f9191fde9670257d6"
+ },
+ {
+  "file": "combined/student.pt",
+  "bytes": 5214330,
+  "sha256": "c18b652c27d49b695044e99b6219b128300b6761f7f786a713ba475390e3736d"
+ },
+ {
+  "file": "combined/deep_squat.onnx",
+  "bytes": 1736311,
+  "sha256": "fa60b5506733f0380dc19cb5e4c20b70fe2a188fb134f9be0d207952edf85539"
+ },
+ {
+  "file": "combined/kick_from_walk.onnx",
+  "bytes": 1736319,
+  "sha256": "6d37959adc7ed66192e55484e654417e5ee31b624a6d733dd89215e412da3458"
+ },
+ {
+  "file": "combined/walk.onnx",
+  "bytes": 1736299,
+  "sha256": "c29456c0e94fb2bc85265cdcc497547779e71b901a5163caf469406156d97914"
+ }
+]

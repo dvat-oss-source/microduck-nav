@@ -26,7 +26,7 @@ policy shares one 61D observation layout, so all of them can be swapped at runti
 | action | category | impl | status | policies | training task |
 |---|---|---|---|---|---|
 | `goto` | locomotion | nav | verified | velstand | Mjlab-VelStand-Rough-Backlash-MicroDuck |
-| `approach` | locomotion | nav | implemented | velstand | - |
+| `approach` | locomotion | nav | verified | velstand | - |
 | `walk_velocity` | locomotion | heuristic | verified | velstand | - |
 | `walk_distance` | locomotion | heuristic | verified | velstand | - |
 | `strafe` | locomotion | heuristic | verified | velstand | - |
@@ -34,17 +34,17 @@ policy shares one 61D observation layout, so all of them can be swapped at runti
 | `turn_in_place` | locomotion | heuristic | verified | velstand | - |
 | `turn_toward` | locomotion | heuristic | verified | velstand | - |
 | `orbit` | locomotion | heuristic | verified | velstand | - |
-| `follow` | locomotion | heuristic | implemented | velstand | - |
+| `follow` | locomotion | heuristic | verified | velstand | - |
 | `unstick` | locomotion | heuristic | implemented | velstand | - |
-| `patrol` | locomotion | composite | implemented | velstand | - |
-| `explore` | locomotion | composite | implemented | velstand | - |
+| `patrol` | locomotion | composite | verified | velstand | - |
+| `explore` | locomotion | composite | verified | velstand | - |
 | `walk_rough` | locomotion | learned | spec | velocity_hard | Mjlab-Velocity-HardRough-MicroDuck |
 | `turn_in_place_fast` | locomotion | new_policy | spec | turn_fast | Mjlab-TurnInPlace-Flat-MicroDuck |
 | `carry_walk` | locomotion | new_policy | spec | carry_walk | Mjlab-CarryWalk-Flat-MicroDuck |
 | `sit` | posture | learned | verified | sitstand | Mjlab-SitStand-Flat-MicroDuck |
 | `stand` | posture | learned | verified | sitstand, velstand | Mjlab-SitStand-Flat-MicroDuck |
 | `recover` | posture | learned | verified | velstand, stand | Mjlab-VelStand-Rough-Backlash-MicroDuck |
-| `lean` | posture | heuristic | implemented | velstand | - |
+| `lean` | posture | heuristic | verified | velstand | - |
 | `crouch` | posture | heuristic | implemented | velstand | - |
 | `lie_down` | posture | new_policy | spec | lie_down | Mjlab-LieDown-Flat-MicroDuck |
 | `look_at` | gaze | heuristic | verified | velstand | - |
@@ -52,13 +52,13 @@ policy shares one 61D observation layout, so all of them can be swapped at runti
 | `localize` | gaze | nav | implemented | velstand | - |
 | `nod` | gaze | heuristic | verified | velstand | - |
 | `shake_head` | gaze | heuristic | verified | velstand | - |
-| `tilt_head` | gaze | heuristic | implemented | velstand | - |
-| `kick` | manipulation | nav | implemented | velstand, kick_right, kick_left | Mjlab-BallKick-Flat-MicroDuck |
+| `tilt_head` | gaze | heuristic | verified | velstand | - |
+| `kick` | manipulation | nav | verified | velstand, kick_right, kick_left | Mjlab-BallKick-Flat-MicroDuck |
 | `kick_in_place` | manipulation | learned | verified | kick_right | Mjlab-BallKick-Flat-MicroDuck |
 | `push_ball` | manipulation | heuristic | verified | velstand | - |
 | `ground_pick` | manipulation | learned | verified | pick | Mjlab-GroundPick-Flat-MicroDuck |
 | `kick_from_walk` | manipulation | new_policy | spec | kick_from_walk | Mjlab-KickFromWalk-Flat-MicroDuck |
-| `head_push` | manipulation | new_policy | spec | head_push | - |
+| `head_push` | manipulation | new_policy | spec | head_push | Mjlab-HeadPush-Flat-MicroDuck (proposed) |
 | `roulade` | acrobatic | learned | verified | roulade | Mjlab-Roulade-Flat-MicroDuck |
 | `spin_roller` | acrobatic | hardware | spec | - | Mjlab-Spin-Flat-MicroDuck |
 | `swizzle_roller` | locomotion | hardware | spec | - | Mjlab-Velocity-Swizzle-MicroDuck |

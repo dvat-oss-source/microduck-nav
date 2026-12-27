@@ -1,0 +1,40 @@
+{
+  "label": "c08-turn-r1-lie-fix",
+  "deadline_s": 9000,
+  "plastic_gears": false,
+  "preflight": false,
+  "slots": [
+    {
+      "gpu": 0,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "turn_fast",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": {
+            "file": "turn_fast__c03__model_999.pt"
+          },
+          "extra_args": []
+        }
+      ]
+    },
+    {
+      "gpu": 1,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "lie_down",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": null,
+          "extra_args": []
+        }
+      ]
+    }
+  ]
+}

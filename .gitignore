@@ -11,3 +11,10 @@ data/
 data
 MUJOCO_LOG.TXT
 .serena/
+build/
+training/runs/
+reports/eval/
+# The published policies and the start states of the training
+!models/**/*.onnx
+!models/**/*.pt
+!training/banks/walk.npz

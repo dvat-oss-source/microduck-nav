@@ -39,6 +39,21 @@ class RunResult:
         return self.status == SUCCESS
 
 
+def open_floor_map(sim, sigma, half=2.0, res=0.02):
+    """Obstacle-free map for plane-only scenes (flat): build_map needs static geoms to size the map.
+    Same construction as tools/kick_sweep.py approach_sweep."""
+    from ..mapping import GridMap, _attach_footprint, robot_dimensions
+    radius = robot_dimensions(sim.model, sim.data)[1]
+    n = int(round(2 * half / res))
+    z = np.zeros((n, n), bool)
+    gm = GridMap(res, (-half, -half), z.copy(), z.copy(), z.copy(), np.zeros((n, n), np.float32),
+                   np.full((n, n), 2 * half, np.float32),
+                   params=dict(robot_radius=radius, lateral_sigma=sigma, r_inflate=radius + 3 * sigma,
+                               decay_k=5.0))
+    gm.footprint, gm.footprint_fingerprint = _attach_footprint(gm)       # the follower needs it
+    return gm
+
+
 class NavStack:
     """Planner + follower + localizer factory over the measured nav artifacts of a walker.
 
@@ -74,7 +89,12 @@ class NavStack:
             sigma = _m.sqrt(sum(r["cross_track_rms"] ** 2 for r in runs) / len(runs))
             prov = {"source": "closed_loop_follower_gate", "file": path.name, "stale_gate": True,
                     "stale_reason": str(e), "sigma": sigma, "follower_gate_passed": True}
-        self.gridmap = build_map(sim.scene_xml, lateral_sigma=sigma, step_over_height=self.env["step_over_height"])
+        m = sim.model
+        if all(m.geom_type[g] == 0 for g in range(m.ngeom) if m.geom_bodyid[g] == 0):   # 0 = plane
+            self.gridmap = open_floor_map(sim, sigma)
+        else:
+            self.gridmap = build_map(sim.scene_xml, lateral_sigma=sigma,
+                                     step_over_height=self.env["step_over_height"])
         self.policy, self.mode, self.sigma_provenance = policy, mode, prov
 
     A6_REL = "dev/v6/P2/c3_recal/calibration_c3_v1.json"
@@ -91,12 +111,18 @@ class NavStack:
         if cand.is_file() and hashlib.sha256(cand.read_bytes()).hexdigest() == self.A6_SHA256:
             os.environ["MICRODUCK_A6_CALIBRATION_PATH"] = str(cand)
 
-    def make_fsm(self, ctx):
+    def make_fsm(self, ctx, mode=None, prior=None, seed=0, **loc_params):
+        """NavFSM with its own localizer. prior: initial (x, y, theta) estimate (default: ground truth)."""
+        from ..episode import LEARNED_ODOM_SHA256, ROOT
         from ..follower import RPPFollower
         from ..fsm import NavFSM
-        from ..localization import Localizer
-        loc = Localizer(ctx.sim, mode=self.mode, seed=0)
-        loc.reset(tuple(ctx.gt.pose2))
+        from ..localization import LEARNED_MODE, Localizer
+        mode = mode or self.mode
+        if mode == LEARNED_MODE:
+            loc_params.update(learned_model_dir=str(ROOT / "data" / "learned_odom"),
+                              learned_sha256=LEARNED_ODOM_SHA256)
+        loc = Localizer(ctx.sim, mode=mode, seed=seed, **loc_params)
+        loc.reset(tuple(ctx.gt.pose2) if prior is None else tuple(prior))
         follower = RPPFollower(self.env, gridmap=self.gridmap)
         return NavFSM(ctx.sim, self.gridmap, self.primitives, follower, loc)
 

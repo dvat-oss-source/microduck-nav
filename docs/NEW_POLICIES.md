@@ -5,7 +5,9 @@ and the 13D command block, so it drops into `Sim.switch_policy`, the catalog and
 runtime changes. Each one is an mjlab task derived from an upstream factory in
 `upstream/microduck_rl/src/mjlab_microduck/tasks/`, modified the same way `microduck_velocity_hard_env_cfg.py` modifies its base.
 
-**None of these have been trained yet.** This document is the plan. A full run is about 10-12 h on the M3 Pro
+**Update 2026-12-26:** items 1 to 8 were trained. They use a newer layout (65 observations, 15 actions). Results: [../training/FINAL_REPORT.md](../training/FINAL_REPORT.md). The text below is the original plan.
+
+This document is the plan. A full run is about 10-12 h on the M3 Pro
 (about 8k control steps/s on Warp CPU) or a few hours on the cluster. Train one at a time on the Mac.
 
 ## Priority order

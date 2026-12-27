@@ -21,7 +21,7 @@ import math
 import numpy as np
 
 from . import commands as C
-from .base import FAILURE, RUNNING, SUCCESS, Behavior, Ctx, world_to_trunk, wrap
+from .base import CONTROL_DT, FAILURE, RUNNING, SUCCESS, Behavior, Ctx, world_to_trunk, wrap
 from .commands import Partial
 
 HEAD_HEIGHT = 0.20          # m, mouth_tip height at HOME (measured 0.209)
@@ -200,12 +200,23 @@ class Orbit(Behavior):
 
 
 class FollowTarget(Behavior):
-    """Keep `distance` m behind a (possibly moving) object, facing it. Runs until `duration`."""
+    """Keep `distance` m behind a (possibly moving) object, facing it. Runs until `duration`.
+
+    Forward speed is PI on the range error. The integral term holds the command that a moving target needs:
+    with P alone the robot stayed about 13 cm too far behind a target at 0.05 m/s (0.8 * 0.13 = 0.10 command,
+    which velstand walks at about 0.05 m/s)."""
     name = "follow_target"
     channels = frozenset({"twist"})
+    KI = 0.3                    # 1/s^2
+    I_MAX = 0.12                # m/s, limit of the integral term
+    I_ZONE = 0.2                # m, integrate only near the set distance (no wind-up during the run-up)
 
     def __init__(self, target, distance=0.35, duration=10.0):
         self.target, self.distance, self.duration = target, float(distance), float(duration)
+
+    def start(self, ctx):
+        super().start(ctx)
+        self.integral = 0.0
 
     def tick(self, ctx):
         if self.elapsed(ctx) >= self.duration:
@@ -215,7 +226,12 @@ class FollowTarget(Behavior):
         bx, by = world_to_trunk(p, c)
         bearing = math.atan2(by, bx)
         rng = math.hypot(bx, by)
-        vx = float(np.clip(0.8 * (rng - self.distance), VX_MIN, VX_MAX)) if abs(bearing) < 0.8 else 0.0
+        err = rng - self.distance
+        vx = 0.0
+        if abs(bearing) < 0.8:
+            if abs(err) < self.I_ZONE:
+                self.integral = float(np.clip(self.integral + self.KI * err * CONTROL_DT, -self.I_MAX, self.I_MAX))
+            vx = float(np.clip(0.8 * err + self.integral, VX_MIN, VX_MAX))
         wz = float(np.clip(2.0 * bearing, -WZ_MAX, WZ_MAX))
         return Partial(twist=np.array([vx, 0.0, wz], np.float32)), RUNNING
 

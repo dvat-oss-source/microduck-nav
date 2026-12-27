@@ -101,3 +101,17 @@ def test_mission_replans_after_fall(ex):
     r = ex.run_mission("nod 2; sit; bow")
     assert r.ok, r.reason
     assert r.executed[0] == "recover" and "stand" in r.executed
+
+
+# ---------------------------------------------------------------- approved limits (training/reports/pass_marks.md)
+# One closed-loop test per heuristic on seeds 0-9. Scenes, measurements and limits: tools/measure_actions.py.
+# A failed limit fails the test. Skip the long ones with -m "not slow".
+
+from tools import measure_actions as M  # noqa: E402
+
+
+@pytest.mark.parametrize("name", [pytest.param(n, marks=pytest.mark.slow) if n in M.SLOW else n
+                                  for n in M.HEURISTICS])
+def test_heuristic_limits(name):
+    result = M.measure(name, seeds=range(10))
+    assert result["result"] == "pass", M.describe(result)

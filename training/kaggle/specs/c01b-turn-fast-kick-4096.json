@@ -1,0 +1,38 @@
+{
+  "label": "c01b-turn-fast-kick-4096",
+  "deadline_s": 9000,
+  "plastic_gears": false,
+  "preflight": false,
+  "slots": [
+    {
+      "gpu": 0,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "turn_fast",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": null,
+          "extra_args": []
+        }
+      ]
+    },
+    {
+      "gpu": 1,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "kick_from_walk",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": null,
+          "extra_args": []
+        }
+      ]
+    }
+  ]
+}

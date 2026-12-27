@@ -1,0 +1,42 @@
+{
+  "label": "c07-carry-pick-r1",
+  "deadline_s": 9000,
+  "plastic_gears": false,
+  "preflight": false,
+  "slots": [
+    {
+      "gpu": 0,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "carry_walk",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": {
+            "file": "carry_walk__c02__model_999.pt"
+          },
+          "extra_args": []
+        }
+      ]
+    },
+    {
+      "gpu": 1,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "pick_from_walk",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": {
+            "file": "pick_from_walk__c02__model_999.pt"
+          },
+          "extra_args": []
+        }
+      ]
+    }
+  ]
+}

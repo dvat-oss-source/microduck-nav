@@ -26,6 +26,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable
 
+from .. import mission as M
 from . import behaviors as B
 from . import skills as S
 
@@ -69,7 +70,7 @@ CATALOG: list[ActionSpec] = [
                lambda place: S.GotoSkill(place), "Mjlab-VelStand-Rough-Backlash-MicroDuck", "verified"),
     ActionSpec("approach", "locomotion", "nav", "Goto a pose 0.25 m in front of an object, facing it.",
                ("velstand",), ("object",), STAND, {"near": "$object", "at": None}, 10.0,
-               None, status="implemented", notes="factory bound in task_planner (needs object position)"),
+               None, status="verified", notes="factory bound in task_planner (needs object position)"),
     ActionSpec("walk_velocity", "locomotion", "heuristic", "Constant body-frame twist for a duration.",
                ("velstand",), (), STAND, {"at": None, "near": None}, 2.0, _bs(B.WalkVelocity), status="verified"),
     ActionSpec("walk_distance", "locomotion", "heuristic", "Walk N metres forward/sideways/back, heading held.",
@@ -87,13 +88,16 @@ CATALOG: list[ActionSpec] = [
                lambda object, **kw: S.BehaviorSkill(B.Orbit(object, **kw)), status="verified"),
     ActionSpec("follow", "locomotion", "heuristic", "Keep a set distance behind a moving object/person.",
                ("velstand",), ("object",), STAND, {"near": "$object", "at": None}, 10.0,
-               lambda object, **kw: S.BehaviorSkill(B.FollowTarget(object, **kw))),
+               lambda object, **kw: S.BehaviorSkill(B.FollowTarget(object, **kw)), status="verified"),
     ActionSpec("unstick", "locomotion", "heuristic", "Back off and turn away when blocked.",
-               ("velstand",), (), STAND, {}, 4.0, _bs(B.Unstick)),
+               ("velstand",), (), STAND, {}, 4.0, _bs(B.Unstick),
+               notes="velstand sometimes does not start the back-off (dev seed 1); not verified"),
     ActionSpec("patrol", "locomotion", "composite", "Visit a list of places in a loop (goto chain).",
-               ("velstand",), (), STAND, {}, 40.0, None, status="implemented", notes="see mission.patrol()"),
+               ("velstand",), (), STAND, {}, 40.0, lambda **kw: M.patrol(**kw), status="verified",
+               notes="nav.mission.patrol(); needs a NavStack"),
     ActionSpec("explore", "locomotion", "composite", "Visit every room of the map, scanning in each.",
-               ("velstand",), (), STAND, {"add": ["explored"]}, 90.0, None, notes="see mission.explore()"),
+               ("velstand",), (), STAND, {"add": ["explored"]}, 90.0, lambda **kw: M.explore(**kw),
+               status="verified", notes="nav.mission.explore(); needs a NavStack"),
     ActionSpec("walk_rough", "locomotion", "learned", "Walk over 4 cm steps / 17 deg slopes (HardRough walker).",
                ("velocity_hard",), (), STAND, {}, 10.0, None, "Mjlab-Velocity-HardRough-MicroDuck", "spec",
                "needs envelope/primitives measured for velocity_hard before the planner can use it"),
@@ -114,9 +118,10 @@ CATALOG: list[ActionSpec] = [
                ("velstand", "stand"), (), {"posture": "fallen"}, {"posture": "standing", "at": None, "near": None},
                2.0, lambda **kw: S.RecoverSkill(**kw), "Mjlab-VelStand-Rough-Backlash-MicroDuck", "verified"),
     ActionSpec("lean", "posture", "heuristic", "Tilt the trunk (roll/pitch up to ~10 deg) while standing.",
-               ("velstand",), (), STAND, {}, 1.5, lambda **kw: S.BehaviorSkill(B.Lean(**kw))),
+               ("velstand",), (), STAND, {}, 1.5, lambda **kw: S.BehaviorSkill(B.Lean(**kw)), status="verified"),
     ActionSpec("crouch", "posture", "heuristic", "Lower the trunk ~2 cm (duck under, brace).",
-               ("velstand",), (), STAND, {}, 1.5, lambda **kw: S.BehaviorSkill(B.Crouch(**kw))),
+               ("velstand",), (), STAND, {}, 1.5, lambda **kw: S.BehaviorSkill(B.Crouch(**kw)),
+               notes="velstand does not follow the height command (lowers < 1 mm); needs a trained policy"),
     ActionSpec("lie_down", "posture", "new_policy", "Lie on the belly and get back up (rest pose).",
                ("lie_down",), (), STAND, {"add": ["rested"]}, 8.0, None, "Mjlab-LieDown-Flat-MicroDuck", "spec"),
     # ------------------------------------------------------------------ perception / gaze
@@ -126,18 +131,20 @@ CATALOG: list[ActionSpec] = [
     ActionSpec("look_around", "gaze", "heuristic", "Sweep the head left/right (search, fiducial localisation).",
                ("velstand",), (), UPRIGHT, {"add": ["scanned"]}, 3.0, _bs(B.HeadScan), status="verified"),
     ActionSpec("localize", "gaze", "nav", "Active look until the fiducial localiser converges (NavFSM 'localize').",
-               ("velstand",), (), STAND, {"add": ["localized"]}, 6.0, None, notes="inside NavFSM active look"),
+               ("velstand",), (), STAND, {"add": ["localized"]}, 6.0, lambda **kw: S.LocalizeSkill(**kw),
+               notes="NavFSM active look (learned+fiducial localiser); needs a NavStack. Does not converge: the "
+                     "covariance stays above threshold; not verified"),
     ActionSpec("nod", "gaze", "heuristic", "'Yes' nod.", ("velstand",), (), UPRIGHT, {"add": ["nodded"]}, 1.2,
                _bs(B.Nod), status="verified"),
     ActionSpec("shake_head", "gaze", "heuristic", "'No' head shake.", ("velstand",), (), UPRIGHT, {}, 1.2,
                _bs(B.ShakeHead), status="verified"),
     ActionSpec("tilt_head", "gaze", "heuristic", "Curious head tilt.", ("velstand",), (), UPRIGHT, {}, 1.0,
-               _bs(B.TiltHead)),
+               _bs(B.TiltHead), status="verified"),
     # ------------------------------------------------------------------ object interaction
     ActionSpec("kick", "manipulation", "nav", "Approach, stage, run-in and kick a ball in a direction.",
                ("velstand", "kick_right", "kick_left"), ("object",), STAND,
                {"add": ["kicked:$object"], "near": None, "at": None}, 25.0,
-               lambda object, **kw: S.KickSkill(object, **kw), "Mjlab-BallKick-Flat-MicroDuck", "implemented",
+               lambda object, **kw: S.KickSkill(object, **kw), "Mjlab-BallKick-Flat-MicroDuck", "verified",
                "contract-gated by NavFSM: needs walk morphology + the benchmark ball (nav.skills.benchmark_ball_sim); "
                "refuses with skill_*_mismatch otherwise"),
     ActionSpec("kick_in_place", "manipulation", "learned", "Kick a ball already at the foot (no approach).",

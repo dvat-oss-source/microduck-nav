@@ -5,7 +5,8 @@
     PostureSkill    sit / stand via the posture-flag sitstand policy
     RecoverSkill    get up from a fall (velstand v8 / alpha_stand)
     GotoSkill       planner + MPPI follower to a pose, via the existing NavFSM
-    NavTaskSkill    NavFSM 'kick' task (plan, stage, run-in, kick)
+    LocalizeSkill   stop-and-look until the fiducial localiser converges (NavFSM 'localize' state)
+    KickSkill       NavFSM 'kick' task (plan, stage, run-in, kick)
 
 Each skill: start(ctx) -> None; tick(ctx) -> (np.ndarray(13) command, status).
 Policy switching uses Sim.switch_policy (settle + target-continuous hand-off), so skills chain safely.
@@ -276,6 +277,42 @@ class ApproachSkill(GotoSkill):
         g = o - u * self.standoff
         self.place = (float(g[0]), float(g[1]), math.atan2(u[1], u[0]))
         super().start(ctx)
+
+
+class LocalizeSkill(_FSMSkill):
+    """Stop and look until the fiducial localiser converges: the NavFSM 'localize' state, with the
+    learned+fiducial localiser (the mode that enables it).
+
+    prior: (x, y, theta) estimate to start from (default: ground truth, as GotoSkill does).
+    p0_pos / p0_head: 1-sigma uncertainty of that estimate [m, rad]."""
+    name = "localize"
+
+    def __init__(self, prior=None, p0_pos=0.10, p0_head=math.radians(10), seed=0):
+        self.prior, self.p0_pos, self.p0_head, self.seed = prior, float(p0_pos), float(p0_head), int(seed)
+
+    def start(self, ctx):
+        super().start(ctx)
+        if ctx.nav is None:
+            raise RuntimeError(f"{self.name} needs ctx.nav (a NavStack)")
+        ensure_policy(ctx.sim, ctx.nav.policy)
+        self.fsm = ctx.nav.make_fsm(ctx, mode="learned+fiducial", prior=self.prior, seed=self.seed,
+                                    p0_pos=self.p0_pos, p0_head=self.p0_head)
+        pose = self.fsm.localizer.pose.copy()
+        self.fsm.start(tuple(pose), task="nav")
+        self.fsm._begin_localization(pose)
+        self._last_cmd = np.zeros(3)
+
+    def tick(self, ctx):
+        self.fsm.localizer.set_command(*self._last_cmd)     # learned odometry input; before fsm.tick
+        cmd, state = self.fsm.tick(ctx.gt)
+        out = C.empty()
+        if state == "fail":
+            return out, self.fail(self.fsm.reason)
+        if self.fsm._converged(float(ctx.sim.t))[0]:
+            return out, SUCCESS
+        self._last_cmd = np.asarray(cmd, float)[:3].copy()
+        out[:3] = self._last_cmd
+        return out, RUNNING
 
 
 class KickSkill(_FSMSkill):
