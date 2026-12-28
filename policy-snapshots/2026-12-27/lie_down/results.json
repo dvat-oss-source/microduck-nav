@@ -1,0 +1,954 @@
+{
+  "export": {
+    "iter": 3493,
+    "sha256": "0c24e1b380837c6b1cf3e4b929e36a9fea178a12e4cf37685a9d07e3784f0bac",
+    "onnx_sha256": "c0da24e467dfa63f69523c3f896857a978535c101dbb623d5417f2fc6b002eda",
+    "max_abs_diff": 3.5762786865234375e-07,
+    "pass": true,
+    "checks": {
+      "max_abs_diff_below_tolerance": true,
+      "input_shape_B_65": true,
+      "output_shape_B_15": true,
+      "outputs_finite": true,
+      "layout_mouth_v1": true,
+      "task_id_matches": true,
+      "checkpoint_sha256_matches_metadata": true,
+      "mouth_matches_flag": true,
+      "actor_weights_match_file": true
+    },
+    "n_obs": 256
+  },
+  "screen": {
+    "mjlab": {
+      "seeds": [
+        1000,
+        1001
+      ],
+      "acceptance": {
+        "passes": 0,
+        "trials": 32,
+        "wilson95": [
+          0.0,
+          0.10717919976468034
+        ],
+        "lost": 32,
+        "max_lost": 1,
+        "min_passes": 152,
+        "trials_required": 160,
+        "mean_limits": {
+          "standing_cycle_end_fraction": {
+            "value": 0.0,
+            "op": ">=",
+            "limit": 0.95,
+            "unit": "fraction",
+            "passed": false
+          }
+        },
+        "pass": false
+      },
+      "aggregate": {
+        "common": {
+          "episodes": 32,
+          "falls": 0,
+          "fall_fraction": 0.0,
+          "other_terminations": 32,
+          "episode_length_s": 10.13,
+          "action_rate_msq": 0.0019821606916755326,
+          "joint_limit_hits_per_episode": 718.8125,
+          "joint_limit_frame_fraction": 0.9693978282329714,
+          "reward_sums": {
+            "body_ang_vel": -0.43814735393971205,
+            "angular_momentum": -1.9720409447643306e-06,
+            "dof_pos_limits": -0.6906402762979269,
+            "action_rate_l2": -0.6196379158645868,
+            "neck_action_rate_l2": -0.07910209579858929,
+            "joint_torques_l2": -0.004989284279872663,
+            "self_collisions": -0.7731246491894126,
+            "head_impact_penalty": -5.300970584154129,
+            "mouth_tracking": 9.737361311912537,
+            "gesture": 219.9118332862854
+          }
+        },
+        "task": {
+          "trunk_height_drop_m": 0.07376822469290346,
+          "pitch_max_deg": 100.22076822825447,
+          "cycle_ends_evaluated": 0,
+          "recovered_at_cycle_end_fraction": 0.0,
+          "supported_prone_5s_episodes": 30,
+          "longest_supported_prone_s_mean": 6.3325,
+          "belly_contact_prone_fraction": 0.9157118055555555,
+          "head_floor_contact_prone_fraction": 0.022569444444444444
+        }
+      },
+      "trials": [
+        {
+          "seed": 1000,
+          "env": 0,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "7a589c59256dfbc1",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 3.58,
+            "head_contact_prone_fraction": 0.019444444444444445,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.1710899919271469
+          },
+          "checks": {
+            "supported_prone_s": false,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "supported_prone_s: 3.58 (need >= 5.0 s)",
+            "head_contact_prone_fraction: 0.019444444444444445 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.1710899919271469 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 1,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "e82650e78be0784e",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.5600000000000005,
+            "head_contact_prone_fraction": 0.016666666666666666,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.12481331825256348
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.016666666666666666 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.12481331825256348 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 2,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "27604c051a3732c8",
+          "lost": "other termination at 10.18 s",
+          "values": {
+            "supported_prone_s": 6.5600000000000005,
+            "head_contact_prone_fraction": 0.019444444444444445,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.15060141682624817
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.18 s",
+            "head_contact_prone_fraction: 0.019444444444444445 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.15060141682624817 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 3,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "4a1e08b9924a8dc0",
+          "lost": "other termination at 10.16 s",
+          "values": {
+            "supported_prone_s": 6.54,
+            "head_contact_prone_fraction": 0.022222222222222223,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.1416061818599701
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.16 s",
+            "head_contact_prone_fraction: 0.022222222222222223 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.1416061818599701 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 4,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "75aca2894366a5a8",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.6000000000000005,
+            "head_contact_prone_fraction": 0.022222222222222223,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.15151582658290863
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.022222222222222223 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.15151582658290863 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 5,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "fcf8c6ff8bab62ad",
+          "lost": "other termination at 10.16 s",
+          "values": {
+            "supported_prone_s": 6.58,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.11565245687961578
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.16 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.11565245687961578 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 6,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "c05ca39701bc5355",
+          "lost": "other termination at 10.12 s",
+          "values": {
+            "supported_prone_s": 6.4,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.16398395597934723
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.12 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.16398395597934723 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 7,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "1d5239ea606466a6",
+          "lost": "other termination at 10.18 s",
+          "values": {
+            "supported_prone_s": 6.5600000000000005,
+            "head_contact_prone_fraction": 0.019444444444444445,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.15073701739311218
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.18 s",
+            "head_contact_prone_fraction: 0.019444444444444445 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.15073701739311218 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 8,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "76018165d44c6c03",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.58,
+            "head_contact_prone_fraction": 0.016666666666666666,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.13822118937969208
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.016666666666666666 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.13822118937969208 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 9,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "febe78dd72cc07af",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 5.34,
+            "head_contact_prone_fraction": 0.030555555555555555,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.22097334265708923
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.030555555555555555 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.22097334265708923 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 10,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "c2da34851515d7c6",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.5600000000000005,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.1554867923259735
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.1554867923259735 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 11,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "8a77481b274e56a0",
+          "lost": "other termination at 10.12 s",
+          "values": {
+            "supported_prone_s": 6.58,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.15553656220436096
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.12 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.15553656220436096 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 12,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "0d7a62dfe86d43ff",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.58,
+            "head_contact_prone_fraction": 0.022222222222222223,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.19667576253414154
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.022222222222222223 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.19667576253414154 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 13,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "eaffcacfcebee151",
+          "lost": "other termination at 10.18 s",
+          "values": {
+            "supported_prone_s": 6.6000000000000005,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.18639753758907318
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.18 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.18639753758907318 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 14,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "578c617fd3199cf0",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.62,
+            "head_contact_prone_fraction": 0.019444444444444445,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.18107719719409943
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.019444444444444445 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.18107719719409943 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1000,
+          "env": 15,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "df6339a67d6b8993",
+          "lost": "other termination at 10.16 s",
+          "values": {
+            "supported_prone_s": 6.5600000000000005,
+            "head_contact_prone_fraction": 0.027777777777777776,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.12914828956127167
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.16 s",
+            "head_contact_prone_fraction: 0.027777777777777776 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.12914828956127167 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 0,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "29fe6cab7dbc33ec",
+          "lost": "other termination at 10.16 s",
+          "values": {
+            "supported_prone_s": 6.6000000000000005,
+            "head_contact_prone_fraction": 0.022222222222222223,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.14757469296455383
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.16 s",
+            "head_contact_prone_fraction: 0.022222222222222223 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.14757469296455383 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 1,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "9df23c63d636609d",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 3.7600000000000002,
+            "head_contact_prone_fraction": 0.030555555555555555,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.16141146421432495
+          },
+          "checks": {
+            "supported_prone_s": false,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "supported_prone_s: 3.7600000000000002 (need >= 5.0 s)",
+            "head_contact_prone_fraction: 0.030555555555555555 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.16141146421432495 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 2,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "3c3746f82b6785e3",
+          "lost": "other termination at 10.16 s",
+          "values": {
+            "supported_prone_s": 6.6000000000000005,
+            "head_contact_prone_fraction": 0.016666666666666666,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.14659392833709717
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.16 s",
+            "head_contact_prone_fraction: 0.016666666666666666 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.14659392833709717 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 3,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "bc84a63ea659b05e",
+          "lost": "other termination at 10.16 s",
+          "values": {
+            "supported_prone_s": 6.5600000000000005,
+            "head_contact_prone_fraction": 0.019444444444444445,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.1708192676305771
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.16 s",
+            "head_contact_prone_fraction: 0.019444444444444445 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.1708192676305771 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 4,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "c8486931e8c1de4e",
+          "lost": "other termination at 10.18 s",
+          "values": {
+            "supported_prone_s": 6.640000000000001,
+            "head_contact_prone_fraction": 0.022222222222222223,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.165167897939682
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.18 s",
+            "head_contact_prone_fraction: 0.022222222222222223 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.165167897939682 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 5,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "ab4ee551adec2729",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.62,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.15008829534053802
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.15008829534053802 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 6,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "2d4afbcc6d5db5a9",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.62,
+            "head_contact_prone_fraction": 0.030555555555555555,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.14206916093826294
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.030555555555555555 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.14206916093826294 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 7,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "030763aaddb8a988",
+          "lost": "other termination at 10.14 s",
+          "values": {
+            "supported_prone_s": 6.6000000000000005,
+            "head_contact_prone_fraction": 0.022222222222222223,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.17302975058555603
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.14 s",
+            "head_contact_prone_fraction: 0.022222222222222223 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.17302975058555603 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 8,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "93b3c8053952eeae",
+          "lost": "other termination at 10.10 s",
+          "values": {
+            "supported_prone_s": 6.58,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.13694904744625092
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.10 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.13694904744625092 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 9,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "fec22eebc571bec9",
+          "lost": "other termination at 10.12 s",
+          "values": {
+            "supported_prone_s": 6.5600000000000005,
+            "head_contact_prone_fraction": 0.016666666666666666,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.15354745090007782
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.12 s",
+            "head_contact_prone_fraction: 0.016666666666666666 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.15354745090007782 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 10,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "1756fb709cbb753f",
+          "lost": "other termination at 10.18 s",
+          "values": {
+            "supported_prone_s": 6.5,
+            "head_contact_prone_fraction": 0.019444444444444445,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.12843787670135498
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.18 s",
+            "head_contact_prone_fraction: 0.019444444444444445 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.12843787670135498 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 11,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "9429b54ccb689b6a",
+          "lost": "other termination at 10.18 s",
+          "values": {
+            "supported_prone_s": 5.8,
+            "head_contact_prone_fraction": 0.022222222222222223,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.16219787299633026
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.18 s",
+            "head_contact_prone_fraction: 0.022222222222222223 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.16219787299633026 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 12,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "84ded4150c4d02c2",
+          "lost": "other termination at 10.16 s",
+          "values": {
+            "supported_prone_s": 6.58,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.1491507887840271
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.16 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.1491507887840271 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 13,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "c6f7805a1b0077c8",
+          "lost": "other termination at 10.16 s",
+          "values": {
+            "supported_prone_s": 6.66,
+            "head_contact_prone_fraction": 0.022222222222222223,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.15851716697216034
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.16 s",
+            "head_contact_prone_fraction: 0.022222222222222223 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.15851716697216034 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 14,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "98005bd82d107461",
+          "lost": "other termination at 10.18 s",
+          "values": {
+            "supported_prone_s": 6.62,
+            "head_contact_prone_fraction": 0.025,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.1893872767686844
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.18 s",
+            "head_contact_prone_fraction: 0.025 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.1893872767686844 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        },
+        {
+          "seed": 1001,
+          "env": 15,
+          "load_g": null,
+          "start_from_bank": null,
+          "start_sha1": "2b8416a0fcaa08fb",
+          "lost": "other termination at 10.12 s",
+          "values": {
+            "supported_prone_s": 6.54,
+            "head_contact_prone_fraction": 0.016666666666666666,
+            "standing_cycle_end_fraction": 0.0,
+            "descent_speed_m_s": 0.14927521347999573
+          },
+          "checks": {
+            "supported_prone_s": true,
+            "head_contact_prone_fraction": false,
+            "standing_cycle_end_fraction": false,
+            "descent_speed_m_s": false
+          },
+          "failures": [
+            "lost: other termination at 10.12 s",
+            "head_contact_prone_fraction: 0.016666666666666666 (need <= 0.01 fraction)",
+            "standing_cycle_end_fraction: 0.0 (need >= 0.95 fraction)",
+            "descent_speed_m_s: 0.14927521347999573 (need <= 0.1 m/s)"
+          ],
+          "passed": false
+        }
+      ],
+      "onnx_sha256": "c0da24e467dfa63f69523c3f896857a978535c101dbb623d5417f2fc6b002eda"
+    }
+  }
+}
