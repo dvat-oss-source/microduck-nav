@@ -5,11 +5,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source training/pc/env.sh
-export DUCK_PPO_FP16=${DUCK_PPO_FP16:-1}
+echo -500 >/proc/self/oom_score_adj 2>/dev/null || true
 TASK=$1 NAME=$2 ITERS=$3 CKPT=${4:-} ENVS=${5:-} SEED=${6:-1}
 # Two jobs share the 8 GB GPU. A spill into shared memory is 10 times slower, so size from the free VRAM:
 # 0.93 MiB for each environment, 600 MiB kept free, at most 3840. The setup also needs a 4 GB RAM peak.
-for _ in {1..60}; do (( $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) >= 4200 )) && break; sleep 10; done
+for _ in {1..180}; do (( $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) >= 4200 )) && break; sleep 10; done
 FREE=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits)
 FIT=$(( (FREE - 600) * 100 / 93 / 256 * 256 )); (( FIT > 3840 )) && FIT=3840
 [[ -z $ENVS ]] && ENVS=$FIT

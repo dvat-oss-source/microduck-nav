@@ -5,6 +5,7 @@ import os
 from itertools import chain
 
 import torch
+import torch._inductor.config
 from rsl_rl.algorithms import PPO
 
 from .gestures import LIE_SEED_UNITS
@@ -47,6 +48,8 @@ class FastPPO(PPO):
             # if the two differ when Inductor reads the old one, so set it too. TF32 itself does not change.
             if torch.backends.cuda.matmul.fp32_precision == "tf32":
                 torch.backends.cuda.matmul.allow_tf32 = True
+            # Two small networks do not need a pool of compile workers (0.4 GB of RAM for each CPU thread).
+            torch._inductor.config.compile_threads = 1
             # In place, so state_dict keys do not change and deepcopy drops the compiled call.
             self.actor.mlp.compile()
             self.critic.mlp.compile()
