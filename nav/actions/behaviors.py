@@ -237,19 +237,42 @@ class FollowTarget(Behavior):
 
 
 class Unstick(Behavior):
-    """Back off and turn away: the generic 'I am stuck' escape."""
+    """Back off and turn away: the generic 'I am stuck' escape.
+
+    velstand sometimes does not start its gait on a backward command (from the exact reset pose it stood with
+    frozen joints for 6 s).  If the trunk has moved less than STALL_M after STALL_S of the back-off, the action
+    commands zero twist for PAUSE_S and starts the back-off again.  The turn is relative to the heading at the start
+    of the action, so the heading drift of the back-off and of the restarts does not add to it.
+
+    The back-off stops up to WalkDistance's 3 cm tolerance short, so the default distance is 13 cm: at 12 cm one
+    wall trial in 40 gained only 8.95 cm of clearance (limit 9)."""
     name = "unstick"
     channels = frozenset({"twist"})
+    STALL_S, STALL_M, PAUSE_S, MAX_RESTARTS = 1.0, 0.01, 0.5, 2
 
-    def __init__(self, back=0.12, turn=math.radians(60)):
+    def __init__(self, back=0.13, turn=math.radians(60)):
+        self.turn = float(turn)
         self.seq = [BackUp(back), TurnInPlace(angle=turn)]
 
     def start(self, ctx):
         super().start(ctx)
         self.i = 0
+        self.seq[1] = TurnInPlace(heading=wrap(float(ctx.pose[2]) + self.turn))
+        self.restarts, self.pause_until = 0, None
         self.seq[0].start(ctx)
 
     def tick(self, ctx):
+        if self.pause_until is not None:
+            if ctx.t < self.pause_until:
+                return Partial(twist=_zero_twist()), RUNNING
+            self.pause_until = None
+            self.seq[0].start(ctx)
+        back = self.seq[0]
+        if (self.i == 0 and self.restarts < self.MAX_RESTARTS and back.elapsed(ctx) >= self.STALL_S
+                and float(np.linalg.norm(ctx.pose[:2] - back.p0)) < self.STALL_M):
+            self.restarts += 1
+            self.pause_until = ctx.t + self.PAUSE_S
+            return Partial(twist=_zero_twist()), RUNNING
         part, st = self.seq[self.i].tick(ctx)
         if st == FAILURE:
             return part, self.fail(self.seq[self.i].reason)
@@ -386,8 +409,33 @@ def Lean(roll=0.0, pitch=0.12, duration=1.5):
     return BodyPose(roll=roll, pitch=pitch, duration=duration)
 
 
-def Crouch(depth=0.02, duration=1.5):
-    return BodyPose(z=-abs(depth), duration=duration)
+class Crouch(Behavior):
+    """Lower the trunk by `depth` m: hold the deep_squat policy at a partial phase, then return.
+
+    velstand does not follow the body height command (0.1 mm for -22 mm), so the trunk is lowered with the trained
+    squat.  Its phase is set directly (sim.policy_steps): ramp in, hold, ramp out.  deep_squat is a 65/15 policy,
+    so the sim needs a model with a mouth joint.  On stop the sim goes back to velstand, before the phase can run
+    on into the full squat."""
+    name = "crouch"
+    channels = frozenset()
+    policy = "deep_squat"
+    # held phase -> trunk drop [m], measured on flat, training dynamics (same on both jaw models)
+    PHASE = (0.0, 0.075, 0.115, 0.145, 0.175, 0.195, 0.245, 0.295)
+    DROP = (0.0, 0.0084, 0.0188, 0.0275, 0.0345, 0.0382, 0.0452, 0.0494)
+
+    def __init__(self, depth=0.02, duration=1.5, ramp=0.5):
+        self.phase = float(np.interp(abs(depth), self.DROP, self.PHASE))
+        self.duration, self.ramp = float(duration), float(ramp)
+
+    def tick(self, ctx):
+        t = self.elapsed(ctx)
+        a = max(0.0, min(1.0, t / self.ramp, (self.duration - t) / self.ramp))
+        steps_per_period = float(ctx.sim.policy_entry["period_s"]) / CONTROL_DT
+        ctx.sim.policy_steps = int(round(a * self.phase * steps_per_period))
+        return Partial(), SUCCESS if t >= self.duration else RUNNING
+
+    def stop(self, ctx):
+        ctx.sim.force_switch("velstand")
 
 
 class Bow(Behavior):

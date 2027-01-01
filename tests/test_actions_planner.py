@@ -81,3 +81,23 @@ def test_step_prerequisites():
     pre = TP.step_prerequisites(step, TP.State(posture="sitting"), [], ["kitchen"])
     assert [g.label() for g in pre] == ["stand"]
     assert TP.step_prerequisites(step, TP.State(), [], ["kitchen"]) == []
+
+
+def test_crouch_holds_a_partial_squat_phase_and_restores_velstand():
+    from types import SimpleNamespace
+
+    from nav.actions import behaviors as B
+    from nav.actions.base import SUCCESS
+
+    switched = []
+    sim = SimpleNamespace(t=0.0, policy_steps=0, policy_entry={"period_s": 4.0}, force_switch=switched.append)
+    ctx = SimpleNamespace(sim=sim, t=0.0)
+    crouch = B.Crouch(depth=0.02, duration=2.0)
+    crouch.start(ctx)
+    ctx.t = 1.0
+    crouch.tick(ctx)
+    assert 0.115 < sim.policy_steps * 0.02 / 4.0 < 0.145          # the phase that lowers the trunk 19-27 mm
+    ctx.t = 2.0
+    _, st = crouch.tick(ctx)
+    crouch.stop(ctx)
+    assert st == SUCCESS and sim.policy_steps == 0 and switched == ["velstand"]
