@@ -149,7 +149,9 @@ class Monitor:
         policy = sim.policy_key
         gt, obs = self._step(command)
         w, x, y, z = gt.quat / np.linalg.norm(gt.quat)
-        q = sim.data.qpos[sim.joint_qpos_indices] + sim.data.qpos[sim.backlash_qpos_indices] - sim.default_pose
+        q = sim.data.qpos[sim.joint_qpos_indices] - sim.default_pose
+        if sim.backlash_qpos_indices:                        # the jaw models have no backlash joints
+            q = q + sim.data.qpos[sim.backlash_qpos_indices]
         row = dict(t=float(sim.t), x=float(gt.pose2[0]), y=float(gt.pose2[1]), yaw=float(gt.pose2[2]),
                    h=float(gt.height), tilt=float(gt.tilt_rad), fallen=bool(gt.fallen), policy=policy, q=q,
                    pitch=math.asin(max(-1.0, min(1.0, 2 * (w * y - x * z)))),
@@ -373,10 +375,19 @@ def trial_explore(seed, variant="apartment"):
     return _trial(e, mon.rows, r, setup=dict(start=list(w.sim.params["start_pose"])), rooms=rooms)
 
 
-def _posture(seed, behavior, max_time=10.0):
+@lru_cache(maxsize=None)
+def jaw_world():
+    """Flat sim with the mouth joint, which the 65/15 squat of Crouch needs (velstand holds the jaw shut)."""
+    from nav.sim import Sim
+    return World(Sim("flat", "velstand", dynamics="training", robot="groundcontact"))
+
+
+def _posture(seed, behavior, max_time=10.0, w=None):
     """Stand, settle 1 s, act, settle 1 s.  Returns (world, result, rows, index of the first action row, t0)."""
-    w = world()
+    w = w or world()
     w.sim.reset(seed, start_pose=(0.0, 0.0, 0.0))
+    if w.sim.policy_key != "velstand":
+        w.sim.force_switch("velstand")
     ex = w.executor()
     with Monitor(w) as mon:
         _settle(w.sim)
@@ -403,7 +414,7 @@ def trial_lean(seed, variant):
 
 
 def trial_crouch(seed, variant="stand"):
-    w, r, rows, n0, n1, t0 = _posture(seed, B.Crouch(depth=0.02, duration=3.0))
+    w, r, rows, n0, n1, t0 = _posture(seed, B.Crouch(depth=0.02, duration=3.0), w=jaw_world())
     pre, hold = rows[n0 - 25:n0], _window(rows[n0:], t0, 2.0, 2.5)
     h0 = float(np.mean([p["h"] for p in pre]))
     e = dict(drop_mm=1000 * (h0 - float(np.mean([p["h"] for p in hold]))) if hold else None,

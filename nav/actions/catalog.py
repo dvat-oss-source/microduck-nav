@@ -119,9 +119,9 @@ CATALOG: list[ActionSpec] = [
                2.0, lambda **kw: S.RecoverSkill(**kw), "Mjlab-VelStand-Rough-Backlash-MicroDuck", "verified"),
     ActionSpec("lean", "posture", "heuristic", "Tilt the trunk (roll/pitch up to ~10 deg) while standing.",
                ("velstand",), (), STAND, {}, 1.5, lambda **kw: S.BehaviorSkill(B.Lean(**kw)), status="verified"),
-    ActionSpec("crouch", "posture", "heuristic", "Lower the trunk ~2 cm (duck under, brace).",
-               ("velstand",), (), STAND, {}, 1.5, lambda **kw: S.BehaviorSkill(B.Crouch(**kw)),
-               notes="velstand does not follow the height command (lowers < 1 mm); needs a trained policy"),
+    ActionSpec("crouch", "posture", "heuristic", "Lower the trunk ~2 cm (duck under, brace). Needs the jaw model.",
+               ("deep_squat",), (), STAND, {}, 1.5, lambda **kw: S.BehaviorSkill(B.Crouch(**kw)),
+               notes="velstand does not follow the height command; holds deep_squat at a partial phase"),
     ActionSpec("lie_down", "posture", "new_policy", "Lie on the belly and get back up (rest pose).",
                ("lie_down",), (), STAND, {"add": ["rested"]}, 8.0, None, "Mjlab-LieDown-Flat-MicroDuck", "spec"),
     # ------------------------------------------------------------------ perception / gaze

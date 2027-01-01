@@ -622,6 +622,7 @@ class LocalizerParams:
     use_range: bool = True
     min_hpx_range: float = 12.0             # use range only when the marker is big enough
     max_hpx_use: float = 400.0
+    range_bias_px: float = 0.0              # detector's excess apparent height, subtracted before ranging
 
 
 # ----------------------------------------------------------------------------------------------- learned odometry (F3)
@@ -952,8 +953,9 @@ class Localizer:
             vertical_c = R_virtual.T @ np.array([0.0, 0.0, 1.0])
             a = f * (2 * FID_PATCH) * abs(vertical_c[1] * (-ray_c[2]) + ray_c[1] * vertical_c[2])
             q = max(ray_c[2] ** 2, 1e-12)
-            b = d.h_px * (FID_PATCH * vertical_c[2]) ** 2
-            distance = (a + math.sqrt(a * a + 4 * d.h_px * q * b)) / (2 * d.h_px * q)
+            h_px = max(d.h_px - self.p.range_bias_px, 1.0)
+            b = h_px * (FID_PATCH * vertical_c[2]) ** 2
+            distance = (a + math.sqrt(a * a + 4 * h_px * q * b)) / (2 * h_px * q)
             d2 = Detection(**{**d.__dict__})
             d2.bearing = bearing
             d2.range_h = distance * math.hypot(r[0], r[1])

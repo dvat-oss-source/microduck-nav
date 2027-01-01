@@ -81,3 +81,44 @@ def test_step_prerequisites():
     pre = TP.step_prerequisites(step, TP.State(posture="sitting"), [], ["kitchen"])
     assert [g.label() for g in pre] == ["stand"]
     assert TP.step_prerequisites(step, TP.State(), [], ["kitchen"]) == []
+
+
+def test_crouch_holds_a_partial_squat_phase_and_restores_velstand():
+    from types import SimpleNamespace
+
+    from nav.actions import behaviors as B
+    from nav.actions.base import SUCCESS
+
+    switched = []
+    sim = SimpleNamespace(t=0.0, policy_steps=0, policy_entry={"period_s": 4.0}, force_switch=switched.append)
+    ctx = SimpleNamespace(sim=sim, t=0.0)
+    crouch = B.Crouch(depth=0.02, duration=2.0)
+    crouch.start(ctx)
+    ctx.t = 1.0
+    crouch.tick(ctx)
+    assert 0.115 < sim.policy_steps * 0.02 / 4.0 < 0.145          # the phase that lowers the trunk 19-27 mm
+    ctx.t = 2.0
+    _, st = crouch.tick(ctx)
+    crouch.stop(ctx)
+    assert st == SUCCESS and sim.policy_steps == 0 and switched == ["velstand"]
+
+
+def test_range_bias_correction_moves_a_marker_farther():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    pytest = __import__("pytest")
+    pytest.importorskip("mujoco")
+    from nav.localization import Detection, Localizer, LocalizerParams
+
+    det = Detection(**{f: 0 for f in Detection.__dataclass_fields__})
+    det.u, det.v, det.h_px = 160.0, 120.0, 16.0
+    level = np.array([[0.0, 0.0, -1.0], [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])          # camera looks along +x
+    loc = SimpleNamespace(kin=SimpleNamespace(camera_in_trunk=lambda q: (np.zeros(3), level)), _R_tr=np.eye(3),
+                          camera=SimpleNamespace(f=290.0, W=320, H=240, rot_theta=0.0))
+    far = {}
+    for bias in (0.0, 0.7):
+        loc.p = LocalizerParams(range_bias_px=bias)
+        far[bias] = Localizer._apply_camera_model(loc, [det], SimpleNamespace(q=None))[0].range_h
+    assert far[0.7] / far[0.0] == pytest.approx(16.0 / 15.3, rel=0.01)

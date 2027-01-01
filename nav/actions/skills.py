@@ -86,6 +86,9 @@ class BehaviorSkill(Skill):
             self.reason = self.behavior.reason
         return part.to_array(), st
 
+    def stop(self, ctx):
+        self.behavior.stop(ctx)
+
 
 class PolicySkill(Skill):
     """Run an episodic learned policy until Sim.skill_done (its duration / phase end), then hand
@@ -280,12 +283,27 @@ class ApproachSkill(GotoSkill):
 
 
 class LocalizeSkill(_FSMSkill):
-    """Stop and look until the fiducial localiser converges: the NavFSM 'localize' state, with the
-    learned+fiducial localiser (the mode that enables it).
+    """Stand and look at the best markers of the surveyed map until the fiducial localiser converges.
+
+    Every REPLAN_S the skill takes the camera azimuth whose markers (map + current estimate) reduce the estimator
+    covariance the most, turns the head there, and turns the body in place when the head cannot reach it.
+    Convergence is the NavFSM rule (data/convergence_threshold.json); the time limit is its look budget_s.
+    The fixed NavFSM sweep (4 looks, +-1 rad) ends after about 7 s with position and yaw both above threshold.
 
     prior: (x, y, theta) estimate to start from (default: ground truth, as GotoSkill does).
     p0_pos / p0_head: 1-sigma uncertainty of that estimate [m, rad]."""
     name = "localize"
+    REPLAN_S = 0.4
+    HEAD_YAW_MAX = 1.0          # rad, head alone; beyond this the body turns too
+    VIEW_HALF = 0.7             # fraction of half the horizontal field of view that counts as "in view"
+    RANGE = (0.3, 3.0)          # m, marker distances worth looking at
+    MAX_MISSES = 8              # camera frames aimed at a marker without a detection: it is hidden
+    HORIZON_S = 2.0             # a view is judged by the covariance it gives after this time
+    SLEW = 1.5                  # rad/s, time to move the camera to a view (head, or head and body)
+    # px. The detector reads a marker about this much too tall, so ranges come out short (0.17 m at 3 m). Repeated
+    # frames average the noise but not this, and the estimate converges on a wrong position. Measured on nav.sim
+    # renders; a real camera needs its own value.
+    RANGE_BIAS_PX = 0.7
 
     def __init__(self, prior=None, p0_pos=0.10, p0_head=math.radians(10), seed=0):
         self.prior, self.p0_pos, self.p0_head, self.seed = prior, float(p0_pos), float(p0_head), int(seed)
@@ -296,22 +314,118 @@ class LocalizeSkill(_FSMSkill):
             raise RuntimeError(f"{self.name} needs ctx.nav (a NavStack)")
         ensure_policy(ctx.sim, ctx.nav.policy)
         self.fsm = ctx.nav.make_fsm(ctx, mode="learned+fiducial", prior=self.prior, seed=self.seed,
-                                    p0_pos=self.p0_pos, p0_head=self.p0_head)
-        pose = self.fsm.localizer.pose.copy()
-        self.fsm.start(tuple(pose), task="nav")
-        self.fsm._begin_localization(pose)
+                                    p0_pos=self.p0_pos, p0_head=self.p0_head,
+                                    range_bias_px=self.RANGE_BIAS_PX)
+        self.fsm.start(tuple(self.fsm.localizer.pose), task="nav")     # sets the map for the turn check
+        self.fsm.localization_events.append(dict(t=ctx.t, event="localize_begin"))
         self._last_cmd = np.zeros(3)
+        self._view, self._t_view, self._cam_ticks, self._misses = None, -math.inf, 0, {}
+        self._cam0 = self._camera_yaw(ctx.sim.default_pose)     # head_camera looks backwards: about pi
+        self._aimed = False
+
+    def _camera_yaw(self, q):
+        """Azimuth of the camera axis in the trunk frame for the joint angles q."""
+        forward = -self.fsm.localizer.kin.camera_in_trunk(q)[1][:, 2]
+        return math.atan2(forward[1], forward[0])
+
+    def _line_of_sight(self, a, b):
+        """No mapped obstacle between a and b.  The last 0.15 m is the wall that carries the marker."""
+        v = b - a
+        n = float(np.linalg.norm(v))
+        s = np.arange(0.0, n - 0.15, 0.02)
+        i, j = self.fsm.gridmap.world_to_cell(a[0] + v[0] / n * s, a[1] + v[1] / n * s)
+        occ = self.fsm.gridmap.occ
+        inside = (i >= 0) & (i < occ.shape[0]) & (j >= 0) & (j < occ.shape[1])
+        return not occ[i[inside], j[inside]].any()
+
+    def _visible(self, pose):
+        """(marker, azimuth, distance) of the mapped markers that face the estimated position, with nothing
+        mapped in between."""
+        out = []
+        for mk in self.fsm.localizer.camera.markers:
+            v = mk.center[:2] - pose[:2]
+            d = float(np.linalg.norm(v))
+            if (self.RANGE[0] < d < self.RANGE[1] and float(-v @ mk.normal[:2]) / d > 0.35
+                    and self._misses.get(mk.id, 0) < self.MAX_MISSES and self._line_of_sight(pose[:2], mk.center[:2])):
+                out.append((mk, math.atan2(v[1], v[0]), d))
+        return out
+
+    def _choose_view(self, pose):
+        """World azimuth for the camera: the smallest expected covariance HORIZON_S from now, relative to the
+        convergence limits.  The time to turn there is lost to the camera.  One frame is not enough to compare
+        views: late in the run it changes the covariance less than any fixed cost of turning, and the camera then
+        stays on a poor marker."""
+        from ..fsm import active_look_config
+        loc = self.fsm.localizer
+        lim = active_look_config()["convergence"]
+        half = self.VIEW_HALF * math.atan2(loc.camera.W / 2, loc.camera.f)
+        marks = self._visible(pose)
+        views = [az for _, az, _ in marks]
+        views += [a + 0.5 * wrap(b - a) for i, a in enumerate(views) for b in views[i + 1:]
+                  if abs(wrap(b - a)) < 2 * half]
+        now_az = pose[2] + self._camera_yaw(loc.last_sensor_frame.q) if loc.last_sensor_frame else pose[2] + self._cam0
+        info0 = np.linalg.inv(np.array(loc.P, float))
+        best, best_score = None, math.inf
+        for view in [self._view, *views]:
+            if view is None:
+                continue
+            frames = max(0.0, self.HORIZON_S - abs(wrap(view - now_az)) / self.SLEW) * loc.p.camera_hz
+            info = info0.copy()
+            for mk, az, d in marks:
+                if abs(wrap(az - view)) > half:
+                    continue
+                c, s = math.cos(az), math.sin(az)
+                J = np.array([[s / d, -c / d, -1.0], [-c, -s, 0.0]])          # bearing, range
+                R = np.diag([loc.p.sigma_bearing ** 2, (loc.p.sigma_range_rel * d) ** 2])
+                info += frames * J.T @ np.linalg.solve(R, J)
+            P = np.linalg.inv(info)
+            score = (float(np.trace(P[:2, :2])) / lim["xy_trace_m2"] + float(P[2, 2]) / lim["yaw_var_rad2"])
+            if view == self._view:
+                score *= 0.98                                                  # hysteresis
+            if score < best_score:
+                best, best_score = view, score
+        return best
+
+    def _count_misses(self, pose):
+        loc = self.fsm.localizer
+        if loc.n_cam_ticks == self._cam_ticks:
+            return
+        self._cam_ticks = loc.n_cam_ticks
+        seen = {d.id for d in loc.last_dets}
+        for mk, az, _ in self._visible(pose):
+            if mk.id in seen:
+                self._misses[mk.id] = 0
+            elif self._view is not None and abs(wrap(az - self._view)) < 0.1 and self._aimed:
+                self._misses[mk.id] = self._misses.get(mk.id, 0) + 1
 
     def tick(self, ctx):
-        self.fsm.localizer.set_command(*self._last_cmd)     # learned odometry input; before fsm.tick
-        cmd, state = self.fsm.tick(ctx.gt)
+        from ..fsm import active_look_config
+        fsm, loc = self.fsm, self.fsm.localizer
+        loc.set_command(*self._last_cmd)          # learned odometry input; before the update
+        pose = loc.update(ctx.sim, gt_for_eval_only=ctx.gt)
+        now = ctx.t
+        fsm._note_fixes(now)
+        fsm._localize_spent = now - self.t0
         out = C.empty()
-        if state == "fail":
-            return out, self.fail(self.fsm.reason)
-        if self.fsm._converged(float(ctx.sim.t))[0]:
+        if fsm._converged(now)[0]:
+            fsm.localization_events.append(dict(t=now, event="converged"))
             return out, SUCCESS
-        self._last_cmd = np.asarray(cmd, float)[:3].copy()
-        out[:3] = self._last_cmd
+        if now - self.t0 >= active_look_config()["look"]["budget_s"]:
+            fsm.localization_events.append(dict(t=now, event="localization_timeout"))
+            return out, self.fail("localization_timeout")
+        self._aimed = (self._view is not None
+                       and abs(wrap(self._view - pose[2] - self._camera_yaw(loc.last_sensor_frame.q))) < 0.2)
+        self._count_misses(pose)
+        if now - self._t_view >= self.REPLAN_S:
+            self._view, self._t_view = self._choose_view(pose), now
+        # head angle that would put the camera on the view; nothing mapped in range: turn and search
+        turn = 1.0 if self._view is None else wrap(self._view - pose[2] - self._cam0)
+        out[3:7] = C.head(head_yaw=float(np.clip(turn, -self.HEAD_YAW_MAX, self.HEAD_YAW_MAX)))
+        if (self._view is None or abs(turn) > 0.8 * self.HEAD_YAW_MAX) and fsm._turn_is_clear(pose):
+            rot = fsm._rot_command(1 if turn > 0 else -1)
+            if rot is not None:
+                out[:3] = rot
+        self._last_cmd = np.asarray(out[:3], float).copy()
         return out, RUNNING
 
 
