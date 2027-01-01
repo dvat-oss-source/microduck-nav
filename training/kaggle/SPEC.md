@@ -89,3 +89,18 @@ Rules:
 
 Slots can share a GPU. Optional slot fields: `"after": i` (start after slot i ends) and `"delay_s": n` (then wait n seconds). Start a second model on the same GPU 180 s after the first, because the setup has a RAM peak. Slots that train the same task write to `out/<task>_s<slot>/`. Each step reports `peak_vram_mib` (the whole GPU), `peak_ram_mib` and `ram_start_mib` (the whole host), `iteration_s`, `collection_s`, `learning_s` and `start_s`.
 
+
+## VRAM benchmark (2027-01-01, `kag` label bench-t4-vram-0101, turn_fast, one T4 = 15360 MiB)
+
+Spec: `training/kaggle/specs/bench-t4-vram.json`. The two T4 ran one after the other, so the RAM values are for one T4.
+
+| Setup on one T4 | steps/s (total) | seconds for each update (each model) | peak VRAM | peak host RAM |
+|---|---|---|---|---|
+| 1 x 12288 | failed: CUDA out of memory after 1 iteration (that iteration: 15216) | 19.4 | 14887 MiB (96.9%) | 28425 MiB |
+| 2 x 6144 | 18650 (9317 + 9335) | 15.8 | 12243 MiB (79.7%) | 5576 MiB |
+| 1 x 6144 (the same slots, when alone) | 20348 | 7.25 | not measured | not measured |
+
+Best VRAM fill: 2 x 6144 on each T4, second model 180 s after the first. Do not use 12288. Older runs: 1 x 4096 gave 20700 steps/s with 3819 MiB, 1 x 8192 gave 17900 steps/s with 8875 MiB.
+
+Not measured: both T4 with 2 x 6144 at the same time (4 processes on 4 CPUs). The RAM values predict that the host RAM is sufficient.
+

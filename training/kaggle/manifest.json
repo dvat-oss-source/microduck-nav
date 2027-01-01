@@ -6098,9 +6098,174 @@
         }
       },
       "source_root": "/root/microduck/wt/kaggle",
-      "status": "running",
-      "status_at": "2027-01-01T17:47:05+00:00",
+      "status": "complete",
+      "status_at": "2027-01-01T18:04:29+00:00",
       "local_dir": "/root/microduck/microduck-nav/training/runs/bench-t4-vram-0101/v1",
+      "checkpoints": [
+        {
+          "file": "out/turn_fast_s0/logs/rsl_rl/turn_fast/2027-01-01_17-49-15_velocity/model_0.pt",
+          "task": "turn_fast",
+          "run": "2027-01-01_17-49-15_velocity",
+          "iter": 0,
+          "sha256": "9b5e16810bff7de652712c2f42ebab28cc43b24f89b4547bd7f6c8bd207b7fd2",
+          "loadable": true,
+          "kind": "rsl_rl",
+          "common_step_counter": 24
+        },
+        {
+          "file": "out/turn_fast_s1/logs/rsl_rl/turn_fast/2027-01-01_17-52-15_velocity/model_0.pt",
+          "task": "turn_fast",
+          "run": "2027-01-01_17-52-15_velocity",
+          "iter": 0,
+          "sha256": "924d7f9d8d41ad8aa3e630097691ef17103ba3b89c225d4029a22e7c04962d7c",
+          "loadable": true,
+          "kind": "rsl_rl",
+          "common_step_counter": 24
+        },
+        {
+          "file": "out/turn_fast_s1/logs/rsl_rl/turn_fast/2027-01-01_17-52-15_velocity/model_49.pt",
+          "task": "turn_fast",
+          "run": "2027-01-01_17-52-15_velocity",
+          "iter": 49,
+          "sha256": "85f12478ea4212ef16ba3438661bced518b685ddf4443f12041cf4827c85eba0",
+          "loadable": true,
+          "kind": "rsl_rl",
+          "common_step_counter": 1200
+        },
+        {
+          "file": "out/turn_fast_s2/logs/rsl_rl/turn_fast/2027-01-01_17-55-13_velocity/model_0.pt",
+          "task": "turn_fast",
+          "run": "2027-01-01_17-55-13_velocity",
+          "iter": 0,
+          "sha256": "bec4a85860607a34d2c298ec0d11d99cb5c95890b1e919bb0fe1a580788f946d",
+          "loadable": true,
+          "kind": "rsl_rl",
+          "common_step_counter": 24
+        },
+        {
+          "file": "out/turn_fast_s2/logs/rsl_rl/turn_fast/2027-01-01_17-55-13_velocity/model_29.pt",
+          "task": "turn_fast",
+          "run": "2027-01-01_17-55-13_velocity",
+          "iter": 29,
+          "sha256": "1214c504de0a0f9bdcc9971bbb7e730e8ec3c5e335bec04abaa87b8af4e52e3f",
+          "loadable": true,
+          "kind": "rsl_rl",
+          "common_step_counter": 720
+        }
+      ],
+      "notes": "pushed by the relay"
+    },
+    {
+      "label": "r0101-turnpick-k1",
+      "kernel": "dylanvatanapradit/microduck-r0101-turnpick-k1",
+      "version": 1,
+      "pushed_at": "2027-01-01T17:55:46+00:00",
+      "spec": {
+        "label": "r0101-turnpick-k1",
+        "deadline_s": 7200,
+        "plastic_gears": false,
+        "preflight": false,
+        "slots": [
+          {
+            "gpu": 0,
+            "steps": [
+              {
+                "kind": "train",
+                "task": "turn_fast",
+                "num_envs": 6144,
+                "max_iterations": 400,
+                "save_interval": 100,
+                "seed": 1,
+                "resume": {
+                  "file": "turn_fast__r0101__model_5199.pt"
+                },
+                "extra_args": [
+                  "--env.rewards.anchor.weight",
+                  "8.0"
+                ]
+              }
+            ]
+          },
+          {
+            "gpu": 1,
+            "steps": [
+              {
+                "kind": "train",
+                "task": "pick_from_walk",
+                "num_envs": 6144,
+                "max_iterations": 400,
+                "save_interval": 100,
+                "seed": 2,
+                "resume": {
+                  "file": "pick_from_walk__r0101__model_6642.pt"
+                },
+                "extra_args": []
+              }
+            ]
+          },
+          {
+            "gpu": 0,
+            "delay_s": 180,
+            "steps": [
+              {
+                "kind": "train",
+                "task": "turn_fast",
+                "num_envs": 6144,
+                "max_iterations": 400,
+                "save_interval": 100,
+                "seed": 1,
+                "resume": {
+                  "file": "turn_fast__r0101__model_5199.pt"
+                },
+                "extra_args": [
+                  "--env.rewards.action-rate-l2.weight",
+                  "-1.0",
+                  "--env.rewards.turn-brake.weight",
+                  "4.0"
+                ]
+              }
+            ]
+          },
+          {
+            "gpu": 1,
+            "delay_s": 180,
+            "steps": [
+              {
+                "kind": "train",
+                "task": "pick_from_walk",
+                "num_envs": 6144,
+                "max_iterations": 400,
+                "save_interval": 100,
+                "seed": 1,
+                "resume": {
+                  "file": "pick_from_walk__r0101__model_6642.pt"
+                },
+                "extra_args": [
+                  "--env.rewards.hold-position.weight",
+                  "18.0"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "src_dataset_version": 11,
+      "ckpt_dataset_version": 9,
+      "demos_dataset_version": null,
+      "source": {
+        "sim_commit": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+        "nav_head": "b3dc11a82d363eceb5157a2d1ea0e0b012b326be",
+        "nav_tree_sha256": "1cdce6c95d02825b6e289b9d9eb4343419fb9d0533aad8c6ff23b202cc192260",
+        "files": {
+          "microduck_rl.tar.gz": "8ee3285703386ded46d0f27bc1fcc9de1b78482e9c9b359a752cf0792ef82f3e",
+          "nav_training.tar.gz": "1cdce6c95d02825b6e289b9d9eb4343419fb9d0533aad8c6ff23b202cc192260",
+          "walk.npz": "07c2adf0a6c884ad2618c460b7cea37c5e62545341b551d2a7c505be623e7153"
+        }
+      },
+      "source_root": "/root/microduck/wt/turn-pick",
+      "status": "running",
+      "status_at": "2027-01-01T17:55:47+00:00",
+      "local_dir": "/root/microduck/microduck-nav/training/runs/r0101-turnpick-k1/v1",
       "checkpoints": [],
       "notes": "pushed by the relay"
     }
@@ -6108,16 +6273,16 @@
   "datasets": {
     "src": {
       "id": "dylanvatanapradit/microduck-train-src",
-      "version": 10,
-      "uploaded_at": "2027-01-01T17:46:49+00:00",
+      "version": 11,
+      "uploaded_at": "2027-01-01T17:55:46+00:00",
       "message": null,
       "content": {
         "sim_commit": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
         "nav_head": "b3dc11a82d363eceb5157a2d1ea0e0b012b326be",
-        "nav_tree_sha256": "0361da510995a0f84890b69373f21e4529945e4de49fe4215e125ef6d7bbcffe",
+        "nav_tree_sha256": "1cdce6c95d02825b6e289b9d9eb4343419fb9d0533aad8c6ff23b202cc192260",
         "files": {
           "microduck_rl.tar.gz": "8ee3285703386ded46d0f27bc1fcc9de1b78482e9c9b359a752cf0792ef82f3e",
-          "nav_training.tar.gz": "0361da510995a0f84890b69373f21e4529945e4de49fe4215e125ef6d7bbcffe",
+          "nav_training.tar.gz": "1cdce6c95d02825b6e289b9d9eb4343419fb9d0533aad8c6ff23b202cc192260",
           "walk.npz": "07c2adf0a6c884ad2618c460b7cea37c5e62545341b551d2a7c505be623e7153"
         }
       }
