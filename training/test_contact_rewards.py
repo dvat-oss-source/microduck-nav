@@ -15,6 +15,7 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab_microduck.tasks import mdp as M
 
 from . import tasks as T
+from .test_gestures import REST_QUAT
 
 os.environ.setdefault(
     "DUCK_BANK", str(Path(__file__).resolve().parent / "banks" / "walk.npz")
@@ -134,7 +135,7 @@ def check_belly_count_invariant():
     env = make_env("lie_down")
     try:
         term = gesture_term(env)
-        set_root(env, PITCH_QUAT(80), 0.05)
+        set_root(env, REST_QUAT, 0.044)
         with phase(0.5):
             sensors = env.scene._sensors
             original = sensors["head_impact_contact"]
@@ -179,6 +180,7 @@ def check_dance_foot_order():
                 return f
 
             return {
+                "lift22_nocontact": (heights(.022, 0.), found(0, 1)),
                 "lift24_nocontact": (heights(FOOT_LIFT, 0.0), found(0, 1)),
                 "lift5_contact": (heights(0.005, 0.0), found(1, 1)),
                 "both_flat": (heights(0.0, 0.0), found(1, 1)),
@@ -198,13 +200,18 @@ def check_dance_foot_order():
             c = values[(side, "both_flat")]
             assert a > b > c, (side, a, b, c)
             assert a - values[(side, "airborne")] > 10, "swing needs opposite support"
-        for case in ("lift24_nocontact", "lift5_contact", "both_flat"):
-            l, r = values[("left_lift", case)], values[("right_lift", case)]
-            assert abs(l - r) <= 1e-4, (case, l, r)
+        # Subtract each side's pose score. The right foot has a lower
+        # target because its swing overshoots more often after pushes.
+        for side, target in (("left_lift", .024), ("right_lift", .022)):
+            peak = values[(side, f"lift{round(target * 1000)}_nocontact")]
+            for mm in (22, 24):
+                delta = peak - values[(side, f"lift{mm}_nocontact")]
+                expected = 10 * (1 - math.exp(-((mm / 1000 - target) / .010) ** 2))
+                assert abs(delta - expected) < 1e-4, (side, mm, delta, expected)
         a, b, c = (values[("left_lift", k)] for k in ("lift24_nocontact", "lift5_contact", "both_flat"))
         print(
             f"PASS dance_steps order: 24mm no contact {a:.4f} > 5mm contact {b:.4f} > both flat {c:.4f}; "
-            f"mirrored phase 0.75 equal within 1e-4",
+            f"left/right peaks at 24/22 mm",
             flush=True,
         )
     finally:

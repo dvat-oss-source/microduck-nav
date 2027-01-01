@@ -245,13 +245,34 @@ def test_fp16_calculation_matches_base():
         assert_same(base, fast, tol=1e-5)
 
 
+def test_nonfinite_forward_loss_stops_update():
+    for bad in (float("inf"), float("nan")):
+        alg = make(FastPPO, "FP16")
+        rollout(alg)
+        alg.storage.returns.fill_(bad)
+        before = weights(alg)
+        try:
+            alg.update()
+        except FloatingPointError as exc:
+            assert "Non-finite PPO loss" in str(exc)
+        else:
+            raise AssertionError("Training continued with non-finite loss")
+        assert not alg.optimizer.state
+        assert all(torch.equal(x, y) for x, y in zip(before, weights(alg)))
+
+
 def test_fp16_skipped_step():
     for on in (("FP16",), ("FP16", "FUSED")):
         alg = make(FastPPO, *on)
         rollout(alg)
-        alg.storage.returns[0, 0] = float("inf")  # one bad mini batch per epoch
+        # Overflow after scaling one gradient per epoch, with a finite loss.
+        calls = iter(range(6))
+        handle = next(alg.critic.parameters()).register_hook(
+            lambda grad: torch.full_like(grad, float("inf")) if next(calls) % 3 == 0 else grad
+        )
         before = weights(alg)
         alg.update()
+        handle.remove()
         skipped = alg.skipped_steps
         # Float16 can add calibration skips to the two forced ones.
         assert 2 <= skipped < 6, (on, skipped)
@@ -353,7 +374,8 @@ def test_register_class_name():
             names.clear()
             with env(*on):
                 tasks.register()
-            assert names == [expected] * len(tasks.SKILLS), (on, names)
+            want = ["training.fast_ppo:LieDownPPO" if s == "lie_down" else expected for s in tasks.SKILLS]
+            assert names == want, (on, names)
         assert tasks.base.MicroduckBallKickRlCfg.algorithm.class_name == default
     finally:
         tasks.build, tasks.register_mjlab_task, tasks.list_tasks = saved

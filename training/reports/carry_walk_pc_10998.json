@@ -1,0 +1,376 @@
+{
+  "task": "carry_walk",
+  "model": 10998,
+  "checkpoint_sha256": "9919f06b1035f317c065e14345d80b46f8dc504e0212ef8ae34b7fa452fee1e6",
+  "onnx_sha256": "59c191167add91c0f85eb706fb442e46a66100db4f07bcfa28f649206d804bf6",
+  "export_max_abs_diff": 7.152557373046875e-7,
+  "onnx_checks": {
+    "max_abs_diff_below_tolerance": true,
+    "input_shape_B_65": true,
+    "output_shape_B_15": true,
+    "outputs_finite": true,
+    "layout_mouth_v1": true,
+    "task_id_matches": true,
+    "checkpoint_sha256_matches_metadata": true,
+    "mouth_matches_flag": true,
+    "actor_weights_match_file": true
+  },
+  "seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009
+  ],
+  "conditions": "10 s at 0.15 m/s with downward force and moment at mouth_tip. No free object.",
+  "results": {
+    "mjlab": {
+      "acceptance": {
+        "passes": 473,
+        "trials": 480,
+        "wilson95": [
+          0.9702071349646237,
+          0.9929182678841779
+        ],
+        "lost": 1,
+        "loads": {
+          "10g": {
+            "passes": 157,
+            "trials": 160,
+            "wilson95": [
+              0.9463298875032913,
+              0.9936031492964714
+            ],
+            "lost": 0,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.842081369645912,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          },
+          "25g": {
+            "passes": 158,
+            "trials": 160,
+            "wilson95": [
+              0.955574630432844,
+              0.99656532892276
+            ],
+            "lost": 1,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.8494036124104056,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          },
+          "40g": {
+            "passes": 158,
+            "trials": 160,
+            "wilson95": [
+              0.955574630432844,
+              0.99656532892276
+            ],
+            "lost": 0,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.863928107295718,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          }
+        },
+        "mean_limits": {
+          "10g": {
+            "velocity_error_vs_walker": {
+              "value": 0.842081369645912,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          },
+          "25g": {
+            "velocity_error_vs_walker": {
+              "value": 0.8494036124104056,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          },
+          "40g": {
+            "velocity_error_vs_walker": {
+              "value": 0.863928107295718,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          }
+        },
+        "pass": true
+      },
+      "baseline_passes": 0,
+      "baseline_lost": 29,
+      "command": "/root/microduck/microduck_rl/.venv/bin/python -m training.evaluate carry_walk /root/microduck/runs/repair_1227_carry_walk/final/carry_walk.onnx --seeds 2000-2009 --baseline /root/microduck/runs/repair_1227_carry_walk/final/base.json --out /root/microduck/runs/repair_1227_carry_walk/final/mjlab.json",
+      "report_sha256": "9054d7f5b3c65ca71756c0435a8618e7b07a1d37a0f36485f9fb1f6ddc2e1c2e",
+      "baseline_sha256": "f7bd7992fae148b5de4c1394cf8acc4fcfbb830b795d21f66ea1b18e4b04e91e"
+    },
+    "training": {
+      "acceptance": {
+        "passes": 480,
+        "trials": 480,
+        "wilson95": [
+          0.9920605007884652,
+          1
+        ],
+        "lost": 0,
+        "loads": {
+          "10g": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1
+            ],
+            "lost": 0,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.7763528364027774,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          },
+          "25g": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1
+            ],
+            "lost": 0,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.7664526974785376,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          },
+          "40g": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1
+            ],
+            "lost": 0,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.7628181667349951,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          }
+        },
+        "mean_limits": {
+          "10g": {
+            "velocity_error_vs_walker": {
+              "value": 0.7763528364027774,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          },
+          "25g": {
+            "velocity_error_vs_walker": {
+              "value": 0.7664526974785376,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          },
+          "40g": {
+            "velocity_error_vs_walker": {
+              "value": 0.7628181667349951,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          }
+        },
+        "pass": true
+      },
+      "baseline_passes": 21,
+      "baseline_lost": 0,
+      "command": "MICRODUCK_ROOT=/root/microduck/repair_1227b/models/locked MICRODUCK_RL_ROOT=/root/microduck/microduck_rl /root/microduck/microduck_rl/.venv/bin/python -m tools.carry_nav_accept /root/microduck/runs/repair_1227_carry_walk/eval/carry_walk.onnx --walker training/runs/exports/carry_walk/walkinit_model_9999/carry_walk.onnx --final --seeds 2000-2009 --trials-per-load 16 --out-dir /root/microduck/runs/repair_1227_carry_walk/final/nav",
+      "report_sha256": "0781acd9ca4a4931ccee3a44b8793902db49c10218f3316332b17681d33a025d",
+      "baseline_sha256": "690aff9b8a39ffb483d8f0edffdb1aa0fe08c330880125e7b0da8f85cc5304b8"
+    },
+    "infer": {
+      "acceptance": {
+        "passes": 480,
+        "trials": 480,
+        "wilson95": [
+          0.9920605007884652,
+          1
+        ],
+        "lost": 0,
+        "loads": {
+          "10g": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1
+            ],
+            "lost": 0,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.6977888500076821,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          },
+          "25g": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1
+            ],
+            "lost": 0,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.6920858809003874,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          },
+          "40g": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1
+            ],
+            "lost": 0,
+            "max_lost": 4,
+            "min_passes": 152,
+            "trials_required": 160,
+            "mean_limits": {
+              "velocity_error_vs_walker": {
+                "value": 0.692503216990922,
+                "op": "<=",
+                "limit": 1,
+                "unit": "ratio",
+                "passed": true
+              }
+            },
+            "pass": true
+          }
+        },
+        "mean_limits": {
+          "10g": {
+            "velocity_error_vs_walker": {
+              "value": 0.6977888500076821,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          },
+          "25g": {
+            "velocity_error_vs_walker": {
+              "value": 0.6920858809003874,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          },
+          "40g": {
+            "velocity_error_vs_walker": {
+              "value": 0.692503216990922,
+              "op": "<=",
+              "limit": 1,
+              "unit": "ratio",
+              "passed": true
+            }
+          }
+        },
+        "pass": true
+      },
+      "baseline_passes": 0,
+      "baseline_lost": 0,
+      "command": "MICRODUCK_ROOT=/root/microduck/repair_1227b/models/locked MICRODUCK_RL_ROOT=/root/microduck/microduck_rl /root/microduck/microduck_rl/.venv/bin/python -m tools.carry_nav_accept /root/microduck/runs/repair_1227_carry_walk/eval/carry_walk.onnx --walker training/runs/exports/carry_walk/walkinit_model_9999/carry_walk.onnx --final --seeds 2000-2009 --trials-per-load 16 --out-dir /root/microduck/runs/repair_1227_carry_walk/final/nav",
+      "report_sha256": "5bda790351b2b72b8cd382bdcafc4782e3b44297e714045be9cd7d33604e2882",
+      "baseline_sha256": "2f086c05c810ae639e5cc14c336cd7b460a677cb0821d0280cafaf308154b990"
+    }
+  },
+  "walker_sha256": "f129c6ea0b9566102162fa40198e6e25e9495860a49ed5d21f5472ae411d7c29"
+}

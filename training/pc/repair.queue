@@ -1,0 +1,14 @@
+bash training/pc/repair.sh train bow_deep bow_r4 3496 500
+bash training/pc/repair.sh train multi_skill_distilled
+bash training/pc/repair.sh train turn_fast turn_r4 4495 750
+bash training/pc/repair.sh train pick_from_walk pick_r3 3696 1000
+bash training/pc/repair.sh train dance_steps dance_r4 2996 750
+bash training/pc/repair.sh train carry_walk inputs 9999 1000
+bash training/pc/repair.sh train lie_down inputs 999 1000
+bash training/pc/repair.sh evaluate bow_deep
+bash training/pc/repair.sh evaluate multi_skill_distilled
+bash training/pc/repair.sh evaluate turn_fast
+bash training/pc/repair.sh evaluate pick_from_walk
+bash training/pc/repair.sh evaluate dance_steps
+bash training/pc/repair.sh evaluate carry_walk
+bash training/pc/repair.sh evaluate lie_down

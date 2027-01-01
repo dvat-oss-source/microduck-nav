@@ -85,6 +85,48 @@ def _load_frames(path, skill):
     return x, y
 
 
+def _load_transition(path, skill, rows):
+    """Return frame flags for the first second after a skill handoff, or zeros for old data."""
+    with np.load(path, allow_pickle=False) as src:
+        if str(src["skill"]) != skill:
+            raise ValueError(f"{path} does not hold {skill} demonstrations")
+        transition = src["transition"] if "transition" in src else np.zeros(rows, dtype=bool)
+    if transition.shape != (rows,):
+        raise ValueError(f"{path} has invalid transition flags")
+    return torch.from_numpy(transition.astype(bool, copy=False))
+
+
+def _sampling_pools(transition, transition_weight):
+    """Precompute compact frame pools and the transition sampling fraction."""
+    if not math.isfinite(transition_weight) or transition_weight < 1:
+        raise ValueError("transition_weight must be at least 1")
+    if transition_weight == 1:
+        return torch.arange(len(transition), device=transition.device), torch.empty(
+            0, dtype=torch.long, device=transition.device
+        ), 0.0
+    marked = torch.nonzero(transition, as_tuple=False).flatten()
+    ordinary = torch.nonzero(~transition, as_tuple=False).flatten()
+    fraction = 0.0 if not len(marked) else (
+        1.0 if not len(ordinary) else
+        transition_weight * len(marked) / (len(ordinary) + transition_weight * len(marked))
+    )
+    return ordinary, marked, fraction
+
+
+def _sample_indices(pools, batch):
+    """Draw uniformly, or oversample marked handoff frames from two precomputed pools."""
+    ordinary, marked, fraction = pools
+    device = ordinary.device if len(ordinary) else marked.device
+    if fraction == 0:
+        return torch.randint(len(ordinary), (batch,), device=device)
+    if fraction == 1:
+        return marked[torch.randint(len(marked), (batch,), device=device)]
+    use_marked = torch.rand(batch, device=device) < fraction
+    ordinary_rows = ordinary[torch.randint(len(ordinary), (batch,), device=device)]
+    marked_rows = marked[torch.randint(len(marked), (batch,), device=device)]
+    return torch.where(use_marked, marked_rows, ordinary_rows)
+
+
 def make_teacher(skill, model):
     """Teacher of one skill: obs [N,65] -> action [N,15] tensors.
 
@@ -187,7 +229,10 @@ def collect(
     added = len(x)
     if old is not None:
         x, y = np.concatenate([old[0], x]), np.concatenate([old[1], y])
-    np.savez_compressed(path, skill=skill, obs=x, action=y)
+    flags = np.zeros(len(x), dtype=bool)
+    if old is not None:
+        flags[:len(old[0])] = _load_transition(path, skill, len(old[0])).numpy()
+    np.savez_compressed(path, skill=skill, obs=x, action=y, transition=flags)
     print(f"saved {len(x)} frames to {path}; dropped {dropped} non-finite frames", flush=True)
     return dict(added=added, total=len(x), dropped=dropped)
 
@@ -452,7 +497,13 @@ def collect_changes(
     paths = {name: directory / f"{name}.npz" for name in ("walk", skill)}
     if not append and any(p.exists() for p in paths.values()):
         raise FileExistsError(f"{directory} holds frames; pass --append to add frames")
-    data = {name: [_load_frames(p, name)] if p.exists() else [] for name, p in paths.items()}
+    data, transitions = {}, {}
+    for name, path in paths.items():
+        if path.exists():
+            data[name] = [_load_frames(path, name)]
+            transitions[name] = [_load_transition(path, name, len(data[name][0][0]))]
+        else:
+            data[name], transitions[name] = [], []
     directory.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(seed)
     teachers = (_numpy(make_teacher("walk", walk_model)), _numpy(make_teacher(skill, skill_model)))
@@ -477,6 +528,10 @@ def collect_changes(
         keep = live & finite
         for name, mine in (("walk", keep & walker), (skill, keep & ~walker)):
             data[name].append((obs[mine], label[mine]))
+            marked = (since_walk >= 0) & (since_walk < FIRST_STEPS) if name == "walk" else (
+                (since_skill >= 0) & (since_skill < FIRST_STEPS)
+            )
+            transitions[name].append(marked[mine])
             info[f"{name}_added"] += int(mine.sum())
         info["first_steps_walk_to_skill"] += int(
             (keep & (since_skill >= 0) & (since_skill < FIRST_STEPS)).sum())
@@ -488,8 +543,10 @@ def collect_changes(
                 info[f"{key}_passed"] += int(trial[key]["passed"])
     for name, path in paths.items():
         x, y = (np.concatenate(v) for v in zip(*data[name]))
-        np.savez_compressed(path, skill=name, obs=x, action=y)
+        transition = np.concatenate(transitions[name])
+        np.savez_compressed(path, skill=name, obs=x, action=y, transition=transition)
         info[f"{name}_total"] = len(x)
+        info[f"{name}_transition"] = int(transition.sum())
     print(f"changes {skill}: {json.dumps(info)}", flush=True)
     return info
 
@@ -520,8 +577,9 @@ def relabel(skill, walk_model, directory, frames=100_000, seed=0, skills=ORDER):
     obs[moving, slice(*layout.OBS["twist"])] = twist[moving]
     act = _numpy(make_teacher("walk", walk_model))
     label = np.concatenate([act(part) for part in np.array_split(obs, max(1, len(obs) // 4096))])
+    flags = np.pad(_load_transition(path, "walk", len(x)).numpy(), (0, len(obs)))
     np.savez_compressed(path, skill="walk", obs=np.concatenate([x, obs]).astype(np.float32),
-                        action=np.concatenate([y, label]).astype(np.float32))
+                        action=np.concatenate([y, label]).astype(np.float32), transition=flags)
     print(f"relabel {skill}: added {len(obs)} frames, {len(x) + len(obs)} in {path}", flush=True)
 
 
@@ -618,7 +676,7 @@ def restore(path, net):
 
 def fit(
     directory, checkpoint, heldout, epochs, device, resume, skills=ORDER, fused=False, fp16=False,
-    hidden=HIDDEN, batch=64, lr=3e-4, final_lr=None,
+    hidden=HIDDEN, batch=64, lr=3e-4, final_lr=None, transition_weight=1.0,
 ):
     """fused: fused AdamW. fp16: FP16 autocast of the forward passes with loss scaling; the
     weights, the losses and the clipped gradients stay in FP32. batch: frames per skill.
@@ -629,6 +687,9 @@ def fit(
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
     check_disjoint(directory, heldout, skills)
     sets = [load_skill(directory, skill) for skill in skills]
+    transition = [
+        _load_transition(directory / f"{skill}.npz", skill, len(x)) for skill, (x, _) in zip(skills, sets)
+    ]
     held = {skill: load_skill(heldout, skill) for skill in skills}
     net = Student(skills, hidden).to(device)
     if resume:
@@ -637,6 +698,7 @@ def fit(
     kind = torch.device(device).type
     where = device if kind == "cuda" else "cpu"  # small enough for the GPU memory
     sets = [(x.to(where), y.to(where)) for x, y in sets]
+    sample_pools = [_sampling_pools(flags.to(where), transition_weight) for flags in transition]
     scaler = torch.amp.GradScaler(kind, enabled=fp16)
     start, last = 0, None
     if resume:
@@ -671,8 +733,8 @@ def fit(
                 for group in opt.param_groups:
                     group["lr"] = now
             rows = []
-            for x, y in sets:
-                idx = torch.randint(len(x), (batch,), device=where)
+            for (x, y), pools in zip(sets, sample_pools):
+                idx = _sample_indices(pools, batch)
                 rows.append((x[idx], y[idx]))
             x, y = (torch.cat(v).to(device) for v in zip(*rows))
             code = codes.repeat_interleave(batch, dim=0)
@@ -712,6 +774,8 @@ def fit(
         batch=batch,
         lr=lr,
         final_lr=final_lr,
+        transition_weight=transition_weight,
+        transition_frames={skill: int(flags.sum()) for skill, flags in zip(skills, transition)},
         device=device,
         seconds=time.perf_counter() - started,  # the epochs of this call, without loading
     )
@@ -840,5 +904,7 @@ if __name__ == "__main__":
             p.add_argument("--batch", type=int, default=64, help="frames per skill in a step")
             p.add_argument("--lr", type=float, default=3e-4)
             p.add_argument("--final-lr", type=float, default=None, help="cosine decay to this value")
+            p.add_argument("--transition-weight", type=float, default=1.0,
+                           help="sampling weight for marked handoff frames (default: uniform)")
     args = vars(cli.parse_args())
     args.pop("fn")(**args)

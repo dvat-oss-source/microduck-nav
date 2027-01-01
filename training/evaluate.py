@@ -32,6 +32,7 @@ and the carry_walk velocity error limit, need --baseline (see training/baselines
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import math
@@ -379,6 +380,10 @@ def rollout(env, driver: Driver, task: str, seconds: float, seed: int, clip):
         else:
             rec["belly"].append(_snap(np.zeros(n, dtype=bool)))
         if objs:
+            from .objects import grasp_state
+
+            _, _, pinch = grasp_state(env, len(objs), tip)
+            rec["pinch"].append(_snap(pinch))
             rec["obj_z"].append(_snap(np.stack(
                 [env.scene[f"obj{i}"].data.root_link_pos_w[:, 2].numpy() for i in objs], axis=-1)))
         else:
@@ -604,10 +609,30 @@ def ground_pick_metrics(R, dt: float, grasp: bool) -> dict:
         rows, cols = np.arange(T)[:, None], np.arange(n)[None, :]
         z = objz[rows, cols, sel]
         lift = z - z[0][None, :]
-        held = (lift > 0.005) & ok
+        raised = (lift > 0.005) & ok
+        held = raised & R["pinch"]
+        # A bounce or several disconnected contacts are not a sustained grip.
+        streak = np.zeros(n, dtype=int)
+        longest = np.zeros_like(streak)
+        for frame in held:
+            streak = np.where(frame, streak + 1, 0)
+            longest = np.maximum(longest, streak)
+        # Report the whole trial, including drops or falls after a long pinch.
+        # These are probe diagnostics. Neither grasp has approved pass marks.
+        retained = (longest * dt >= 2.) & ok.all(axis=0)
         out.update({
+            "grasp_trials": int(n),
+            "grasp_lost": int((~ok.all(axis=0)).sum()),
+            "grasp_held_2s_without_loss": int(retained.sum()),
+            "grasp_by_object": {
+                str(int(index)): {
+                    "trials": int((sel[0] == index).sum()),
+                    "held_2s_without_loss": int((retained & (sel[0] == index)).sum()),
+                } for index in np.unique(sel[0])
+            },
             "object_lift_height_m": _f(_per_env(lift, ok, np.max)),
-            "object_lift_over_5mm_fraction": _f(held[ok]),
+            "object_lift_over_5mm_fraction": _f(raised[ok]),
+            "object_longest_hold_s": _f(longest * dt),
             "object_hold_time_s": _f(held.sum(0) * dt),
         })
     return out
@@ -986,6 +1011,9 @@ def evaluate(task: str, driver: Driver, seeds: list[int], envs: int, seconds: fl
                              seconds=seconds, start_mode=start_mode)
     runs, per_seed, traces, trials = [], {}, [], []
     for seed in seeds:
+        # Reclaim the prior simulator's cyclic manager references before
+        # allocating another set of native physics buffers.
+        gc.collect()
         # One env per seed, seeded at construction. The startup randomization (friction, centre
         # of mass, encoder bias) is drawn there, so an unseeded env gives different numbers in
         # every process, and a baseline would not get the same robot as the policy.
@@ -1007,6 +1035,7 @@ def evaluate(task: str, driver: Driver, seeds: list[int], envs: int, seconds: fl
             R, tr, meta = rollout(env, driver, task, seconds, seed, (clip_lo, clip_hi))
         finally:
             env.close()
+            del env
         runs.append(R)
         traces.append(tr)
         per_seed[str(seed)] = summarize(task, R, dt)

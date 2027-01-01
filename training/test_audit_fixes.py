@@ -14,8 +14,9 @@ from mjlab_microduck import layout
 from mjlab_microduck.tasks import mdp as M
 
 from . import tasks as T
+from .test_gestures import REST_QUAT
 from .handoff import Handoff
-from .objects import GRASP_REACH
+from .objects import GRASP_REACH, grasp_gap
 
 os.environ.setdefault(
     "DUCK_BANK", str(Path(__file__).resolve().parent / "banks" / "walk.npz")
@@ -76,8 +77,8 @@ def check_side_roll_gesture():
                 term = env.reward_manager.get_term_cfg("gesture")
                 if skill == "lie_down":
                     # bad_lie ends side lies, so compare against the prone target instead.
-                    ref_name = "prone target (pitch +80 deg)"
-                    set_roots(env, [math.cos(math.radians(40)), 0.0, math.sin(math.radians(40)), 0.0], 0.05)
+                    ref_name = "supported prone target"
+                    set_roots(env, REST_QUAT, 0.044)
                 elif skill == "bow_deep":
                     # Mid-cycle the goal is the 25 deg bow; standing there is off target.
                     ref_name = "bow target (pitch +25 deg)"
@@ -143,14 +144,18 @@ def check_lift_reward_gate():
             env.sim.forward()
 
         def without_lift(pos):
-            # Same terms as grasp(), minus the lift bonus (pinch forced True, so jaw target is -0.06).
+            # Both sensors fire, but only near-mouth contact counts as a pinch.
             mouth = robot.data.site_pos_w[:, site]
             dist = (mouth - pos).norm(dim=1)
             lifted = ((pos[:, 2] - origin[:, 2] - 0.016) / 0.07).clamp(0, 1)
             near = torch.exp(-((dist / 0.055) ** 2))
             jaw = M._servo_joint_pos(env, robot)[:, layout.MOUTH]
-            base = 5 * near + torch.exp(-(((jaw + 0.06) / 0.18) ** 2)) + 6 - 2 * lifted * (1 - near)
-            return base, lifted, dist
+            pinch = dist <= GRASP_REACH
+            target = torch.where((M._gp_phase(env, "twist") < .35) & ~pinch, .445, -.087)
+            base = 5 * near + torch.exp(-((jaw - target) / 0.18).square()) + 6 * pinch - 2 * lifted * (1 - near)
+            head = term.params["asset_cfg"].body_ids[0]
+            gap = grasp_gap(robot.data, site, head, pos, torch.full_like(dist, .011))
+            return base + 5 * torch.exp(-(gap / .014).square()), lifted, dist
 
         mouth = robot.data.site_pos_w[:, site].clone()
         far = mouth.clone()

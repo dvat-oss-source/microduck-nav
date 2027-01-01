@@ -1,10 +1,13 @@
 """PPO with three speed switches, each set by an environment variable ("1" is on)."""
 
+import math
 import os
 from itertools import chain
 
 import torch
 from rsl_rl.algorithms import PPO
+
+from .gestures import LIE_SEED_UNITS
 
 SWITCHES = ("FUSED", "FP16", "COMPILE")
 
@@ -130,6 +133,10 @@ class FastPPO(PPO):
                 value_loss = (batch.returns - values).pow(2).mean()
 
             loss = surrogate_loss + self.value_loss_coef * value_loss - self.entropy_coef * entropy.mean()
+            # GradScaler handles overflow in scaled gradients. A non-finite
+            # forward loss is already invalid, before scaling or stepping.
+            if not math.isfinite(loss.detach().item()):
+                raise FloatingPointError("Non-finite PPO loss before optimizer step")
 
             self.optimizer.zero_grad()
             self.scaler.scale(loss).backward()
@@ -180,3 +187,27 @@ class FastPPO(PPO):
             if "grad_scaler_state_dict" in loaded_dict:
                 self.scaler.load_state_dict(loaded_dict["grad_scaler_state_dict"])
         return load_iteration
+
+
+class LieDownPPO(FastPPO):
+    """Keep the lie_seed.py reference fixed. PPO trains the other units as a residual.
+
+    Without this, 20 updates at 2048 environments moved an idle joint target 0.43 rad.
+    """
+
+    def __init__(self, actor, critic, storage, **kwargs):
+        super().__init__(actor, critic, storage, **kwargs)
+        n = LIE_SEED_UNITS
+        layers = [m for m in self.actor.mlp if isinstance(m, torch.nn.Linear)]
+        for i, layer in enumerate(layers):
+            weight, bias = torch.ones_like(layer.weight), torch.ones_like(layer.bias)
+            if i:  # outgoing weights of the reference units
+                weight[:, :n] = 0
+            if i < len(layers) - 1:  # their incoming weights
+                weight[:n] = 0
+                bias[:n] = 0
+            else:  # the output bias holds part of the reference
+                bias[:] = 0
+            # A zero gradient from the first step also keeps Adam from moving them.
+            layer.weight.register_hook(lambda g, mask=weight: g * mask)
+            layer.bias.register_hook(lambda g, mask=bias: g * mask)

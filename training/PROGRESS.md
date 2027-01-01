@@ -1,8 +1,127 @@
 # MicroDuck policy training progress
 
-Date: 2026-12-26
+Date: 2026-12-27
 Purpose: track the training of the 11 MicroDuck workloads, from submission through export and acceptance.
 Machine record: training/kaggle/manifest.json (every dataset upload, kernel push, status and downloaded checkpoint). Pipeline: training/kaggle/{SPEC.md,ops.py,job.py}. Downloads: training/runs/<label>/v<N>/ (git-ignored).
+
+## Lie-down retry, December 27 at 18:37 ET
+
+The third pilot (model 3294) lost all 32 trials on seeds 1000–1001 between
+10.18 and 10.24 seconds. The three saved failure traces show lateral projected
+gravity crossing the 0.70 side-roll threshold during the rise. Median supported
+hold was 6.51 seconds, descent speed 0.178 m/s and prone head contact 2.22%.
+No trial ended standing.
+
+The 200-update retry adds a training penalty for sideways tilt during recovery.
+It uses the existing roll termination and keeps all evaluation rules intact.
+The PC job shares the GPU lock. See `runs/repair_1227_merged_lie_retry/train.log`
+and `repair_1227_merged/rise_training.log`. The queued evaluation reuses the
+trained checkpoint. A successful training exit still requires a new screen.
+
+## Recovery checks, December 27 at 18:30 ET
+
+Bow model 4943 and the third lie-down pilot finished training. Pickup pilot B was
+running. The student scored 153/160 with two losses on the reserved mjlab kick
+test. Its teacher scored 157/160 with no losses. That meets the student's
+relative criteria for this component. The complete student report is still pending.
+
+For the merged checkout, check each result directory's `outcome` and the reports
+behind it. The serial queue records commands in `jobs.done` even after an error.
+An interrupted development evaluation is preserved before a retry. Exit 137 can
+trigger one retry with one CPU thread after memory recovers. An existing final
+directory prevents another reserved run. A CUDA allocation failure before the first
+update can trigger one retry at half the environment count. The prior log remains
+in the run directory with the `.oom` suffix. A failure after updates needs inspection.
+
+The grasp report counts trials with a continuous two-second pinch above 5 mm
+and no subsequent trial loss. It also records results per object. The outcome
+`diagnostic_only` does not grant acceptance.
+
+## PC pilots submitted December 27 at 18:10 ET
+
+[Measurements before the pilots](reports/pc_1227_before_pilots.json) include the checkpoint
+hashes, seeds and acceptance results. Only carry_walk has a verified final pass from this repair effort.
+The three-skill student passed development. Its reserved evaluation began at 18:02 ET.
+
+| Policy | Evidence | Current experiment |
+|---|---|---|
+| turn_fast | 63/160 in mjlab. Drift failed in 96 trials. | Evaluate model 5199 from the braking pilot with a 90 mm height floor. |
+| bow_deep | Model 4744 passed 153/160 in development and 147/160 on reserved seeds. | Mix low voltage with the full range during training. Test the new 200-update pilot. |
+| dance_steps | Model 4600 scored 145/160. Averaging nearby models scored 144/160. | Resume 4600 for 100 updates with a drift penalty near each landing. |
+| pick_from_walk | 136/160. Drift failed in 22 trials. Pilot A regressed to 121/160. | Pilot B samples more fast walking starts to practice braking. |
+| lie_down | Pilot 2 lost 32/32 trials. The fall check resumes after 10.8 seconds. | Screen pilot 3. If it already exceeds the allowed failures or losses, run 200 more updates with the lift aid tapered to zero by 10.68 seconds. |
+| grasp_v2 and grasp_v3 | The scripted sphere probe held 894/1024 with 3 mm offsets but only 1/1024 with randomized dynamics and offsets. | Resume the c06 checkpoints for 150 updates each. Reward seating the object between the jaws and delay closure. Measure lift and continuous hold in 32 trials each. |
+
+The PC uses WSL under `/root/microduck`. The isolated checkout is `repair_1227_merged`.
+The GPU worker records its progress in `pilot_training.log` there. It shares the existing
+GPU lock. The serial evaluator reads `evalq/jobs.queue` and records command exits in
+`evalq/evalq.log`. A completed command can still have failing scores.
+
+[The pilot runner](pc/pilot.sh) writes reports under `repair_1227_merged/results/<run>/`.
+[The development check](pc/pilot_gate.py) requires matching ONNX hashes, verified export,
+and passing mjlab and both nav reports on seeds 1000–1009 before running seeds 2000–2009
+in the final subdirectory. The grasp screens measure behavior only. No pilot updates the lock.
+The lie reset bank is `training/banks/rest.npz`, copied from `repair_1227g/inputs/lie_down/rest.npz`.
+
+## PC repair run, 2026-12-27
+
+**Accepted in simulation** — [carry_walk model 10998](reports/carry_walk_pc_10998.json)
+passed seeds 2000–2009 and is in `policies.lock.json`. It scored 157/160 at 10 g,
+158/160 at 25 g and 158/160 at 40 g in mjlab. Both nav modes scored 160/160
+at each load. The command was 0.15 m/s with head pitch −0.2 rad. The load is
+a force with the corresponding torque at the mouth. Free-object pickup remains unverified.
+
+Seven jobs were submitted to the RTX 3070 Ti using [repair.queue](pc/repair.queue).
+The table below records the previous acceptance run. The new checkpoints are candidates only.
+
+| Task | Starting point | Change |
+|---|---|---|
+| bow_deep | bow_r4 | Increase the reward for keeping both feet down. |
+| multi_skill_distilled | wide_r4 | Add eight seeds of student rollouts with teacher labels. Give the first second after switches five times the sampling weight. Keep walk, kick and squat. |
+| turn_fast | turn_r4 | Measure displacement from the start of each turn command, including after pushes. |
+| pick_from_walk | pick_r3 | Activate the payload during the rise, brake earlier and aim 22 mm above the floor. Old unloaded scores are not directly comparable. |
+| dance_steps | dance_r4 | Penalize excessive clearance and stance-foot lifts. Train for five cycles with the evaluation push interval. |
+| carry_walk | walker 9999 | Train around 0.15 m/s and score mouth movement relative to the trunk. |
+| lie_down | c08 | Use the supported chest pose at 103 degrees pitch and about 37 degrees roll. Reset descent still counts. |
+
+The PC checkout is `/root/microduck/repair_1227`. Windows starts WSL with the queue in the foreground.
+A systemd-only launch stopped when WSL shut down. Its bow output remains in `runs/repair_1227_bow_deep_interrupted`.
+Read `training/pc/repair.queue.log` for exit codes and `training/pc/repair.queue.done` for completed commands.
+The run directories under `/root/microduck/runs/repair_1227_*` and `/root/microduck/distill/repair_1227_multi_skill_distilled`
+hold checkpoints and evaluation reports. The queue runs development seeds 1000–1009 after training.
+A successful command does not imply a passing score. The first run only tested carry in mjlab.
+Keep the acceptance limits and policy lock unchanged until the candidates are verified.
+
+### Second PC run
+
+The first development tests used seeds 1000–1009. The new `repair_1227b` checkout
+keeps the first checkpoints and reports intact. Training on the GPU and evaluation on the
+CPU have separate logs. Check the individual reports for the pass flag and lost trials.
+
+| Candidate | First development result in mjlab | Follow-up |
+|---|---|---|
+| bow_deep 3995 | 152/160 | Reserved trials scored 146/160 with zero losses and 160/160 in each nav mode. Train with more pushes, a roll cost and stronger foot contact. |
+| dance_steps 3745 | 126/160 | Model 4494 scored 139/160 in mjlab, 157/160 and 147/160 in nav. All 13 infer losses followed the switch to walking. Try double support between beats and lower the right foot target. |
+| pick_from_walk 4695 | 84/160 | Train both cycles for head contact. Brake across the initial 0.6 s and stabilize the rise. |
+| turn_fast 5244 | 0/160 | Losses became non-finite at iteration 5048. Checkpoint 5000 scored 102/160 in mjlab, 143/160 and 157/160 in nav. The next run uses FP32 and rewards centered turns near walking height. |
+| carry_walk 10998 | 156/160 at 10 g, 157/160 at 25 g, 156/160 at 40 g | Compare the policy and original walker under the same mouth wrench in both nav modes with `tools.carry_nav_accept`. |
+| lie_down | CUDA graph capture failed at 4096 environments | The 2048-environment retry finished. Model 1998 scored 0/160 in all three runs. It never held the trunk on the ground. |
+| multi_skill_distilled | Three-skill fit completed at epoch 230. Evaluation exited with code 137. | Isolate each mjlab batch in a fresh process. This candidate covers walk, kick and squat only. |
+
+Both grasp jobs remain blocked by jaw geometry. In four trials each on seed 1138 the c06 exports
+never lifted the object over 5 mm. Grasp scoring now checks for two-sided contact near the mouth
+and reports the longest continuous hold separately from total time held.
+
+The gravity-on tabletop probe in `training/pc/grip_probe.py --table` used an upright pinned
+trunk, the head pitch actuator, and a free 20 g sphere. None of 480 approaches met the
+two-second retention, lift, proximity and penetration checks. This is a diagnostic across
+four contact models. It does not measure a walking robot picking up objects.
+
+The `repair_1227c` checkout runs the turn retry. The `repair_1227d` checkout runs dance
+and lie-down. Its `inputs/lie_down/model_1998.pt` is a simulation-only initialization built
+with `python -m training.lie_seed` from the original model 1998. In a timing screen on
+seed 1051, starting descent at phase 0.15 and reaching the target at 0.29 gave belly
+contact in 7/8 trials and one six-second hold. None stood back up. PPO must learn recovery.
 
 ## Resources
 
@@ -12,7 +131,7 @@ Machine record: training/kaggle/manifest.json (every dataset upload, kernel push
 - Each kernel trains two tasks at the same time, one task per GPU.
 - Status labels in order: queued, submitted, running, trained, exported, evaluated, accepted. Also: blocked, paused.
 
-## Status
+## Previous status
 
 Updated 2026-12-26. Simulation results only. Final test: seeds 2000-2009, 160 trials in each simulator, limits in
 [reports/pass_marks.md](reports/pass_marks.md). A policy must pass in mjlab and in nav.sim (both dynamics modes).

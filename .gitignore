@@ -18,3 +18,5 @@ reports/eval/
 !models/**/*.onnx
 !models/**/*.pt
 !training/banks/walk.npz
+
+!training/banks/rest.npz

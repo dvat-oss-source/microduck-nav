@@ -115,13 +115,16 @@ REGISTRY: dict[str, dict] = {
                                source="user", status="rejected",
                                note="DEGENERATE: collapsed to standing still (track_linear_velocity 0.018 at "
                                "iter 4250, stalls on every terrain cell). Do not use."),
-    # --- mouth-v1 skills (65 -> 15) that passed mjlab and nav.sim on seeds 2000-2009 (2026-12-26) ---
+    # --- mouth-v1 skills (65 -> 15) that passed mjlab and nav.sim on seeds 2000-2009 ---
     "kick_from_walk": dict(path="runs/mouth_v1/kick_from_walk_c03.onnx", kind="kick_right", command_mode="zero",
                            source="user", task="kick_from_walk", robot="groundcontact", duration_s=3.0,
                            needs_ball=True, note="c03 model_1998; mjlab 157/160, nav.sim 160/160"),
     "deep_squat": dict(path="runs/mouth_v1/deep_squat_c10.onnx", kind="deep_squat", command_mode="phase",
                        source="user", task="deep_squat", robot="groundcontact", period_s=4.0, end_phase=1.0,
                        note="c10 model_1998; mjlab 158/160, nav.sim 160/160"),
+    "carry_walk": dict(path="runs/mouth_v1/carry_walk_pc_10998.onnx", kind="walk", command_mode="twist",
+                       source="user", task="carry_walk", robot="walk", head_pose=[0.0, -0.2, 0.0, 0.0],
+                       note="PC model_10998. Simulated 10–40 g loads at 0.15 m/s. No free-object grip test."),
 }
 
 

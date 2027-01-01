@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source training/pc/env.sh
-export DUCK_PPO_FP16=1
+export DUCK_PPO_FP16=${DUCK_PPO_FP16:-1}
 TASK=$1 NAME=$2 ITERS=$3 CKPT=${4:-} ENVS=${5:-4096} SEED=${6:-1}
 OUT=$DUCK/runs/$NAME
 [[ -e $OUT ]] && { echo "$OUT exists, use a new name"; exit 2; }

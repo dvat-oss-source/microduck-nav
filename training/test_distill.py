@@ -32,13 +32,14 @@ from .distill import (
     restore,
     save,
     select_skills,
+    _load_transition,
+    _sampling_pools,
+    _sample_indices,
 )
 from .evaluate import MOUTH_IDLE, OnnxPolicy
 from .handoff import teacher
 
-TEACHER = Path(
-    "/Volumes/TB SSD/mac-projects-2026-12-15/microduck/runs/finished_atlantis/walking/policy.onnx"
-)
+TEACHER = Path(__file__).resolve().parents[1] / "models/locked/runs/finished_atlantis/walking/policy.onnx"
 EXPORTS = Path(__file__).resolve().parent / "runs" / "exports"
 KICK = EXPORTS / "kick_from_walk/c03_model_1998/kick_from_walk.onnx"
 SQUAT = EXPORTS / "deep_squat/c10_model_1998/deep_squat.onnx"
@@ -117,6 +118,26 @@ def test_resume_continues_epoch_count(tmp):
     assert torch.equal(second["model"]["obs_std"], first["model"]["obs_std"])
     report = json.loads((ckpt.parent / "distill_report.json").read_text())
     assert report["epoch"] == 2 and len(report["history"]) == 1
+
+
+def test_transition_frames_are_weighted_and_legacy_data_stays_uniform(tmp):
+    flags = torch.tensor([True, True, False, False])
+    pools = _sampling_pools(flags, 5.0)
+    assert pools[2] == 5 / 6
+    sampled = _sample_indices(pools, 12000)
+    assert (flags[sampled].float().mean() - 5 / 6).abs() < 0.02
+    legacy = _sampling_pools(torch.zeros(4, dtype=torch.bool), 5.0)
+    old_rows = _sample_indices(legacy, 12000)
+    assert set(old_rows.tolist()) == {0, 1, 2, 3}
+    try:
+        _sampling_pools(flags, 0.5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("transition weight below 1 was accepted")
+    path = tmp / "old.npz"
+    np.savez(path, skill="walk", obs=np.zeros((4, 65), np.float32), action=np.zeros((4, 15), np.float32))
+    assert not _load_transition(path, "walk", 4).any()
 
 
 def test_report_has_all_skills(tmp):
@@ -206,12 +227,14 @@ def test_collect_labels_are_clean_teacher_actions(tmp):
     ckpt = tmp / "student.pt"
     save(ckpt, student, torch.optim.AdamW(student.parameters()), 1, None)
     before = len(obs)
+    np.savez(out, skill="walk", obs=obs, action=action, transition=np.arange(before) == 0)
     info2 = collect(
         "walk", TEACHER, out, steps=20, device="cpu", seed=1, noise=0.05,
         student=ckpt, append=True,
     )
     with np.load(out) as src:
         obs2, action2 = src["obs"], src["action"]
+        np.testing.assert_array_equal(src["transition"], np.arange(len(obs2)) == 0)
     assert len(obs2) == before + info2["added"] == info2["total"]
     np.testing.assert_allclose(obs2[:before], obs)
     clean2 = make_teacher("walk", TEACHER)(torch.from_numpy(obs2)).numpy()
@@ -333,11 +356,12 @@ def test_relabel_gives_the_walker_answer_for_skill_states(tmp):
     rng = np.random.default_rng(0)
     for name, n in (("walk", 30), ("kick_from_walk", 50)):
         np.savez(tmp / f"{name}.npz", skill=name, obs=rng.standard_normal((n, 65)).astype(np.float32),
-                 action=np.zeros((n, 15), np.float32))
+                 action=np.zeros((n, 15), np.float32), transition=np.arange(n) == 1)
     kick = np.load(tmp / "kick_from_walk.npz")["obs"]
     relabel("kick_from_walk", TEACHER, tmp, frames=40, seed=1)
     with np.load(tmp / "walk.npz") as d:
         x, y = d["obs"][30:], d["action"][30:]
+        np.testing.assert_array_equal(d["transition"], np.arange(70) == 1)
     assert len(x) == 40 and not np.load(tmp / "walk.npz")["action"][:30].any()
     state = slice(0, layout.OBS["last_action"][1])  # the state stays, only the commands change
     assert all((kick[:, state] == row[state]).all(1).any() for row in x)
@@ -359,6 +383,8 @@ def test_change_demonstrations(tmp):
         with np.load(tmp / f"{name}.npz") as src:
             assert str(src["skill"]) == name
             data[name] = obs, action = src["obs"], src["action"]
+            transition = src["transition"]
+            assert transition.shape == (len(obs),) and transition.any(), name
         assert len(obs) == info[f"{name}_added"] == info[f"{name}_total"] > 0
         clean = make_teacher(name, model)(torch.from_numpy(obs)).numpy()
         np.testing.assert_allclose(action, clean, atol=1e-5)

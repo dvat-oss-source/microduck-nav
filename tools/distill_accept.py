@@ -32,6 +32,7 @@ than WALK_MARGIN. Then the skill rule above applies.
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import math
 from pathlib import Path
@@ -181,6 +182,7 @@ def walk_record(seed, env, command, lost, lin, yaw) -> dict:
 def mjlab_walk(policy, seeds, envs) -> list[dict]:
     out = []
     for seed in seeds:
+        gc.collect()
         driver = WalkDriver(policy)
         R = distill.rollout_env("walk", seed, envs, WALK_S, driver)
         dt = R["dt"]
@@ -247,6 +249,29 @@ def _failed_means(acceptance: dict) -> list[str]:
     return [k for k, v in means.items() if not v["passed"]]
 
 
+def _mjlab_call(args, fn, *values):
+    """Release native simulator allocations between batches on small WSL hosts."""
+    if not getattr(args, "isolate_mjlab", False):
+        return fn(*values)
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool:
+        return pool.submit(fn, *values).result()
+
+
+def _walk_or_change(task, walker, skill, seeds, envs, teacher):
+    walk = distill._numpy(distill.make_teacher("walk", walker)) if teacher else ev.OnnxPolicy(walker)
+    if task == "walk":
+        return mjlab_walk(walk, seeds, envs)
+    return mjlab_changes(task, walk, ev.OnnxPolicy(skill), seeds, envs)
+
+
+def _evaluate_skill(task, onnx, seeds, envs, seconds, path, base_path):
+    return ev.evaluate(task, ev.Driver(onnx), seeds, envs, seconds, path,
+                       baseline=base_path, overwrite=True)
+
+
 def mjlab_skill(task, teacher: Path, student: Path, args, out: Path) -> dict:
     envs = args.trials_per_seed * (3 if task == "carry_walk" else 1)  # trials for each load
     seconds = ev.SECONDS[task]
@@ -256,7 +281,7 @@ def mjlab_skill(task, teacher: Path, student: Path, args, out: Path) -> dict:
     if task in bl.BASELINES and not args.no_baseline:
         base_path = out / f"base_{task}.json"
         if _reused(base_path, args.reuse_teacher, **same) is None:
-            bl.main([task, "--seeds", ",".join(map(str, args.seed_list)), "--envs", str(envs),
+            _mjlab_call(args, bl.main, [task, "--seeds", ",".join(map(str, args.seed_list)), "--envs", str(envs),
                      "--out", str(base_path), "--overwrite"])
     reports = {}
     for who, onnx in (("teacher", teacher), ("student", student)):
@@ -269,8 +294,8 @@ def mjlab_skill(task, teacher: Path, student: Path, args, out: Path) -> dict:
             if report and report.get("baseline_report") != record:
                 report = None
         if report is None:
-            report = ev.evaluate(task, ev.Driver(onnx), args.seed_list, envs, seconds, path,
-                                 baseline=base_path, overwrite=True)
+            report = _mjlab_call(args, _evaluate_skill, task, onnx, args.seed_list, envs,
+                                 seconds, path, base_path)
             ev.write_report(path, report)
         reports[who] = report, path
 
@@ -334,6 +359,7 @@ def mjlab_changes(task, walk, skill, seeds, envs) -> dict:
     """walk, skill: numpy obs [B,65] -> action [B,15]."""
     rows = {name: [] for name in CHANGES}
     for seed in seeds:
+        gc.collect()
         chain = distill.Chain(task, walk, skill, seed=seed)
         R = distill.chain_rollout(chain, envs)
         for trial in chain.trials(R):
@@ -385,6 +411,8 @@ def main(argv=None) -> None:
     p.add_argument("--final", action="store_true", help="permit seeds 2000-2009")
     p.add_argument("--reuse-teacher", action="store_true",
                    help="read teacher reports of --out-dir that match, do not run them again")
+    p.add_argument("--isolate-mjlab", action="store_true",
+                   help="use a fresh CPU process per mjlab trial batch to bound memory use")
     p.add_argument("--no-baseline", action="store_true",
                    help="skip the baselines; the time limits of kick and pick then fail")
     p.add_argument("--overwrite", action="store_true")
@@ -429,8 +457,7 @@ def main(argv=None) -> None:
         skills={s: {} for s in skills}, changes={s: {} for s in skills if s != "walk"},
         not_evaluated=[],
     )
-    walk_teacher = distill._numpy(distill.make_teacher("walk", teachers["walk"]))
-    walk_student = ev.OnnxPolicy(students["walk"])
+
 
     def walk_row(teacher_trials, student_trials, name):
         row = judge_skill(*walk_scores(teacher_trials, student_trials))
@@ -443,18 +470,19 @@ def main(argv=None) -> None:
     if "mjlab" in sims:
         envs = args.trials_per_seed
         report["skills"]["walk"]["mjlab"] = walk_row(
-            mjlab_walk(walk_teacher, args.seed_list, envs),
-            mjlab_walk(walk_student, args.seed_list, envs), "mjlab")
+            _mjlab_call(args, _walk_or_change, "walk", teachers["walk"], None, args.seed_list, envs, True),
+            _mjlab_call(args, _walk_or_change, "walk", students["walk"], None, args.seed_list, envs, False),
+            "mjlab")
         for task in skills[:]:
             if task == "walk":
                 continue
             report["skills"][task]["mjlab"] = mjlab_skill(
                 task, teachers[task], students[task], args, out / "mjlab")
             report["changes"][task]["mjlab"] = change_report(
-                mjlab_changes(task, walk_student, ev.OnnxPolicy(students[task]),
-                              args.seed_list, envs),
-                mjlab_changes(task, walk_teacher, ev.OnnxPolicy(teachers[task]),
-                              args.seed_list, envs))
+                _mjlab_call(args, _walk_or_change, task, students["walk"], students[task],
+                            args.seed_list, envs, False),
+                _mjlab_call(args, _walk_or_change, task, teachers["walk"], teachers[task],
+                            args.seed_list, envs, True))
     if "navsim" in sims:
         for mode in modes:
             key = f"navsim_{mode}"

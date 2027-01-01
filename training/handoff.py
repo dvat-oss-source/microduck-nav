@@ -35,13 +35,29 @@ class Handoff:
             os.environ.get("DUCK_BANK", "training/banks/walk.npz"), env.device
         )
         self.pending = None
+        # Forward speed of each bank row in its own heading frame.
+        w, x, y, z = self.bank["root"][:, 3:].T
+        yaw = torch.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+        vx, vy = self.bank["velocity"][:, 0], self.bank["velocity"][:, 1]
+        self.forward = vx * yaw.cos() + vy * yaw.sin()
 
-    def __call__(self, env, env_ids, force_mid_stride=False):
+    def __call__(
+        self, env, env_ids, force_mid_stride=False, fast_fraction=0.0, fast_speed=0.25
+    ):
         # force_mid_stride is for training.evaluate only. Training keeps the reset mix.
         mix = min(0.9, 0.7 + 0.2 * env.common_step_counter / 100000)
         draw = torch.rand(len(env_ids), device=env.device)  # drawn even if forced
         ids = env_ids if force_mid_stride else env_ids[draw < mix]
         rows = torch.randint(len(self.bank["root"]), (len(ids),), device=env.device)
+        if fast_fraction:
+            if not 0.0 <= fast_fraction <= 1.0:
+                raise ValueError("fast_fraction must be between 0 and 1")
+            fast = torch.nonzero(self.forward > fast_speed).flatten()
+            if not len(fast):
+                raise ValueError(f"No handoff bank rows exceed fast_speed={fast_speed}")
+            again = fast[torch.randint(len(fast), (len(ids),), device=env.device)]
+            swap = torch.rand(len(ids), device=env.device) < fast_fraction
+            rows = torch.where(swap, again, rows)
         bank = {k: v[rows] for k, v in self.bank.items()}
         self.pending = ids, bank
         if not hasattr(env, "handoff_row"):  # bank row per env, -1 = not from the bank

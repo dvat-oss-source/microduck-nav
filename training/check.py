@@ -32,6 +32,10 @@ def check(skill):
         if skill.startswith("grasp"):
             assert "mouth_payload_force" not in cfg.rewards
             assert env.grasp_index.shape == (3,)
+            m = env.sim.mj_model
+            mouth = [g for g in range(m.ngeom) if "/mouth_" in m.geom(g).name]
+            assert 0 < len(mouth) <= 20
+            assert all(m.geom_contype[g] and m.geom_conaffinity[g] for g in mouth)
         for _ in range(20):
             obs, r, *_ = env.step(torch.zeros(3, 15))
             assert torch.isfinite(r).all() and torch.isfinite(obs["actor"]).all()
