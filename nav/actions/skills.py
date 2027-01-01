@@ -300,6 +300,10 @@ class LocalizeSkill(_FSMSkill):
     MAX_MISSES = 8              # camera frames aimed at a marker without a detection: it is hidden
     HORIZON_S = 2.0             # a view is judged by the covariance it gives after this time
     SLEW = 1.5                  # rad/s, time to move the camera to a view (head, or head and body)
+    # px. The detector reads a marker about this much too tall, so ranges come out short (0.17 m at 3 m). Repeated
+    # frames average the noise but not this, and the estimate converges on a wrong position. Measured on nav.sim
+    # renders; a real camera needs its own value.
+    RANGE_BIAS_PX = 0.7
 
     def __init__(self, prior=None, p0_pos=0.10, p0_head=math.radians(10), seed=0):
         self.prior, self.p0_pos, self.p0_head, self.seed = prior, float(p0_pos), float(p0_head), int(seed)
@@ -310,7 +314,8 @@ class LocalizeSkill(_FSMSkill):
             raise RuntimeError(f"{self.name} needs ctx.nav (a NavStack)")
         ensure_policy(ctx.sim, ctx.nav.policy)
         self.fsm = ctx.nav.make_fsm(ctx, mode="learned+fiducial", prior=self.prior, seed=self.seed,
-                                    p0_pos=self.p0_pos, p0_head=self.p0_head)
+                                    p0_pos=self.p0_pos, p0_head=self.p0_head,
+                                    range_bias_px=self.RANGE_BIAS_PX)
         self.fsm.start(tuple(self.fsm.localizer.pose), task="nav")     # sets the map for the turn check
         self.fsm.localization_events.append(dict(t=ctx.t, event="localize_begin"))
         self._last_cmd = np.zeros(3)
