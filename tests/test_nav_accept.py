@@ -30,7 +30,7 @@ def _need(path: Path) -> Path:
     return path
 
 
-@pytest.mark.parametrize("seed", [2000, 2009])
+@pytest.mark.parametrize("seed", [4000, 4009])
 def test_reserved_seeds_are_refused(seed, tmp_path):
     with pytest.raises(SystemExit, match="reserved"):
         na.main(["deep_squat", str(SQUAT), "--seeds", str(seed), "--out-dir", str(tmp_path)])

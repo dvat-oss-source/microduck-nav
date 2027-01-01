@@ -13,7 +13,7 @@ import numpy as np
 
 from nav.stats import wilson_ci
 
-TRIALS_REQUIRED = 160  # seeds 2000-2009 x 16; carry_walk: 160 for each load
+TRIALS_REQUIRED = 160  # 10 final seeds x 16; carry_walk: 160 for each load
 MIN_PASSES = 152
 MAX_LOST = dict(turn_fast=2, kick_from_walk=1, carry_walk=4, pick_from_walk=0, lie_down=1,
                 deep_squat=0, bow_deep=0, dance_steps=1)

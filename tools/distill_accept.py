@@ -408,7 +408,7 @@ def main(argv=None) -> None:
     p.add_argument("--out-dir", type=Path, default=OUT_DIR)
     p.add_argument("--sims", default="mjlab,navsim")
     p.add_argument("--dynamics", choices=("training", "infer", "both"), default="both")
-    p.add_argument("--final", action="store_true", help="permit seeds 2000-2009")
+    p.add_argument("--final", action="store_true", help="permit seeds 4000-4009")
     p.add_argument("--reuse-teacher", action="store_true",
                    help="read teacher reports of --out-dir that match, do not run them again")
     p.add_argument("--isolate-mjlab", action="store_true",

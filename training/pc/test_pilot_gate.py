@@ -17,7 +17,7 @@ class PilotGate(unittest.TestCase):
             digest = hashlib.sha256(b"fixture").hexdigest()
             (root / "bow_deep.verify.json").write_text(json.dumps(
                 {"pass": True, "onnx_sha256": digest}))
-            for directory, first in ((root, 1000), (root / "final", 2000)):
+            for directory, first in ((root, 1000), (root / "final", 4000)):
                 (directory / "nav").mkdir(parents=True)
                 report = dict(task="bow_deep", onnx_sha256=digest, acceptance={"pass": True},
                               seeds=list(range(first, first + 10)))

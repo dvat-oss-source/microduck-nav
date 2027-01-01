@@ -2,6 +2,8 @@
 
 Status: APPROVED by the user on 2026-12-26, as written. No new scores were calculated before the approval. Do not change a number without a new approval.
 
+Seeds, 2027-01-01: final policy runs now use seeds 4000-4009. Seeds 2000-2009 were used by several final runs, so they no longer give an independent result. No limit changed.
+
 Rules for every row:
 - Policies: 160 trials in each simulator (seeds 2000-2009, 16 environments each), mjlab and nav.sim judged separately. Both must pass.
 - Heuristics: 10 seeds in nav.sim. Development uses seeds 0-9. Final acceptance uses seeds 2000-2009.

@@ -10,7 +10,7 @@ stepping at a zero command, so they settle before the skill and hand back in mid
 tasks settle both ways.
 The values are computed by training.evaluate and judged by training.marks. The baseline of
 kick_from_walk, pick_from_walk and deep_squat (see training/baselines.py) runs on the same trials
-and gets its own report. Seeds 2000-2009 need --final.
+and gets its own report. Seeds 4000-4009 need --final.
 
 Length of the skill part (the frames the values are computed from):
   kick_from_walk  6 s from the change (marks: "standing at 6 s"). The skill hands back at
@@ -527,7 +527,7 @@ def main(argv=None) -> None:
     p.add_argument("--suffix", default="", help="added to the report names")
     p.add_argument("--no-baseline", action="store_true")
     p.add_argument("--overwrite", action="store_true")
-    p.add_argument("--final", action="store_true", help="permit seeds 2000-2009")
+    p.add_argument("--final", action="store_true", help="permit seeds 4000-4009")
     args = p.parse_args(argv)
     seeds = ev.parse_seeds(args.seeds)
     check_seeds(seeds, args.final)

@@ -348,7 +348,7 @@ def test_from_walk_demonstrations_start_from_the_bank(tmp):
         handoff.Handoff.__call__ = original
     assert seen and all(force and n == banked for force, n, banked in seen), seen
     _refused(
-        lambda: collect("walk", TEACHER, tmp / "w.npz", steps=1, device="cpu", seed=2000), "reserved"
+        lambda: collect("walk", TEACHER, tmp / "w.npz", steps=1, device="cpu", seed=4000), "reserved"
     )
 
 

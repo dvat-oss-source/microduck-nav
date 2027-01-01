@@ -129,7 +129,7 @@ def test_refusals_happen_before_any_simulation(tmp_path):
     ckpt = _checkpoint(tmp_path / "student.pt", TWO)
     out = tmp_path / "out"
     base = [str(ckpt), "--out-dir", str(out)]
-    for seed in ("2000", "1000,2009"):
+    for seed in ("4000", "1000,4009"):
         _exits(lambda: da.main([*base, "--skills", "walk,deep_squat", "--seeds", seed]), "reserved")
     _exits(lambda: da.main([*base, "--skills", "walk,bow_deep"]), "no teacher", "bow_deep")
     _exits(lambda: da.main([*base, "--skills", "deep_squat,kick_from_walk"]), "walk")

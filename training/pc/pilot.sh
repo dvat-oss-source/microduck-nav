@@ -150,7 +150,7 @@ result=$("$PY" -m training.pc.pilot_gate "$dir" "$task")
 echo "development: $result"
 if [[ $result == ready ]]; then
     mkdir "$dir/final"
-    evaluate "$dir/final" 2000-2009 --final
+    evaluate "$dir/final" 4000-4009 --final
     result=$("$PY" -m training.pc.pilot_gate "$dir" "$task" --final)
     if [[ $result == ready ]]; then
         echo final_passed >"$dir/outcome"

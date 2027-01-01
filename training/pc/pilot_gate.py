@@ -13,7 +13,7 @@ def ready(directory: Path, task: str, *, final: bool = False) -> bool:
         return False
     if final:
         directory = directory / "final"
-    first = 2000 if final else 1000
+    first = 4000 if final else 1000
     reports = [json.loads((directory / "mjlab.json").read_text())]
     for mode in ("training", "infer"):
         paths = list((directory / "nav").glob(f"{task}_*_{mode}.json"))

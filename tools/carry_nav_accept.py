@@ -157,7 +157,7 @@ def main(argv=None) -> None:
     parser.add_argument("--seeds", default="1000-1009")
     parser.add_argument("--trials-per-load", type=int, default=16)
     parser.add_argument("--out-dir", type=Path, default=NAV / "reports" / "eval" / "carry_nav")
-    parser.add_argument("--final", action="store_true", help="permit seeds 2000-2009")
+    parser.add_argument("--final", action="store_true", help="permit seeds 4000-4009")
     args = parser.parse_args(argv)
     if args.trials_per_load < 1:
         parser.error("--trials-per-load must be positive")
