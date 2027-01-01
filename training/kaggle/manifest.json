@@ -5553,7 +5553,7 @@
         }
       },
       "status": "complete",
-      "status_at": "2026-12-22T14:54:59+00:00",
+      "status_at": "2027-01-01T17:45:56+00:00",
       "local_dir": "training/runs/c11-turn-r2-dance-r1/v1",
       "checkpoints": [
         {
@@ -6028,21 +6028,96 @@
         }
       ],
       "notes": "https://www.kaggle.com/code/dylanvatanapradit/microduck-c11-turn-r2-dance-r1"
+    },
+    {
+      "label": "bench-t4-vram-0101",
+      "kernel": "dylanvatanapradit/microduck-bench-t4-vram-0101",
+      "version": 1,
+      "pushed_at": "2027-01-01T17:46:49+00:00",
+      "spec": {
+        "label": "bench-t4-vram-0101",
+        "deadline_s": 3500,
+        "plastic_gears": false,
+        "preflight": false,
+        "slots": [
+          {
+            "gpu": 0,
+            "steps": [
+              {
+                "kind": "train",
+                "task": "turn_fast",
+                "num_envs": 12288,
+                "max_iterations": 15,
+                "save_interval": 1000,
+                "seed": 1
+              }
+            ]
+          },
+          {
+            "gpu": 1,
+            "after": 0,
+            "steps": [
+              {
+                "kind": "train",
+                "task": "turn_fast",
+                "num_envs": 6144,
+                "max_iterations": 50,
+                "save_interval": 1000,
+                "seed": 1
+              }
+            ]
+          },
+          {
+            "gpu": 1,
+            "after": 0,
+            "delay_s": 180,
+            "steps": [
+              {
+                "kind": "train",
+                "task": "turn_fast",
+                "num_envs": 6144,
+                "max_iterations": 30,
+                "save_interval": 1000,
+                "seed": 2
+              }
+            ]
+          }
+        ]
+      },
+      "src_dataset_version": 10,
+      "ckpt_dataset_version": null,
+      "demos_dataset_version": null,
+      "source": {
+        "sim_commit": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+        "nav_head": "b3dc11a82d363eceb5157a2d1ea0e0b012b326be",
+        "nav_tree_sha256": "0361da510995a0f84890b69373f21e4529945e4de49fe4215e125ef6d7bbcffe",
+        "files": {
+          "microduck_rl.tar.gz": "8ee3285703386ded46d0f27bc1fcc9de1b78482e9c9b359a752cf0792ef82f3e",
+          "nav_training.tar.gz": "0361da510995a0f84890b69373f21e4529945e4de49fe4215e125ef6d7bbcffe",
+          "walk.npz": "07c2adf0a6c884ad2618c460b7cea37c5e62545341b551d2a7c505be623e7153"
+        }
+      },
+      "source_root": "/root/microduck/wt/kaggle",
+      "status": "running",
+      "status_at": "2027-01-01T17:47:05+00:00",
+      "local_dir": "/root/microduck/microduck-nav/training/runs/bench-t4-vram-0101/v1",
+      "checkpoints": [],
+      "notes": "pushed by the relay"
     }
   ],
   "datasets": {
     "src": {
       "id": "dylanvatanapradit/microduck-train-src",
-      "version": 8,
-      "uploaded_at": "2026-12-22T06:13:49+00:00",
-      "message": "Belly support without head loading and continuous five second hold evaluation",
+      "version": 10,
+      "uploaded_at": "2027-01-01T17:46:49+00:00",
+      "message": null,
       "content": {
         "sim_commit": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
-        "nav_head": "3ebb462dca388cbaf868e2c9d67e2ddf12249f7b",
-        "nav_tree_sha256": "0cda0987af2d449244278a1d475171d1232a5a13b805815105cdbafbb607b663",
+        "nav_head": "b3dc11a82d363eceb5157a2d1ea0e0b012b326be",
+        "nav_tree_sha256": "0361da510995a0f84890b69373f21e4529945e4de49fe4215e125ef6d7bbcffe",
         "files": {
           "microduck_rl.tar.gz": "8ee3285703386ded46d0f27bc1fcc9de1b78482e9c9b359a752cf0792ef82f3e",
-          "nav_training.tar.gz": "0cda0987af2d449244278a1d475171d1232a5a13b805815105cdbafbb607b663",
+          "nav_training.tar.gz": "0361da510995a0f84890b69373f21e4529945e4de49fe4215e125ef6d7bbcffe",
           "walk.npz": "07c2adf0a6c884ad2618c460b7cea37c5e62545341b551d2a7c505be623e7153"
         }
       }

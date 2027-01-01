@@ -356,6 +356,20 @@ def parse_sps(text):
     return [float(v) for v in SPS_RE.findall(text)]
 
 
+def median_seconds(text, name):
+    values = [float(v) for v in re.findall(name + r" time:\s+([\d.]+)s", text)]
+    return statistics.median(values) if values else None
+
+
+def host_used_mib():
+    try:
+        with open("/proc/meminfo") as handle:
+            info = dict(line.split(":", 1) for line in handle)
+        return (int(info["MemTotal"].split()[0]) - int(info["MemAvailable"].split()[0])) // 1024
+    except Exception:
+        return None
+
+
 def parse_marker_json(text, marker):
     lines = [line.strip() for line in ANSI_RE.sub("", text).splitlines()]
     for idx in range(len(lines) - 1, -1, -1):
@@ -387,6 +401,7 @@ class VramSampler(threading.Thread):
         super().__init__(daemon=True)
         self.gpu = gpu
         self.peak = None
+        self.peak_ram = None  # whole host, so it includes the other slots
         self._halt = threading.Event()
 
     def run(self):
@@ -395,6 +410,9 @@ class VramSampler(threading.Thread):
             self._halt.wait(SAMPLE_INTERVAL_S)
 
     def sample(self):
+        ram = host_used_mib()
+        if ram is not None and (self.peak_ram is None or ram > self.peak_ram):
+            self.peak_ram = ram
         try:
             used = int(smi("memory.used", self.gpu).strip().splitlines()[0])
         except Exception:
@@ -430,6 +448,7 @@ def run_child(cmd, cwd, env, log_path, gpu):
     ensure_dir(cwd)
     ensure_dir(os.path.dirname(log_path))
     sampler = VramSampler(gpu)
+    ram_start = host_used_mib()
     sampler.start()
     started = time.time()
     timed_out = False
@@ -451,6 +470,9 @@ def run_child(cmd, cwd, env, log_path, gpu):
         "timed_out": timed_out,
         "wall_s": round(time.time() - started, 1),
         "peak_vram_mib": sampler.peak,
+        "peak_ram_mib": sampler.peak_ram,
+        "ram_start_mib": ram_start,
+        "start_s": round(started - T0, 1),
         "text": read_log(log_path),
         "log": log_path,
     }
@@ -600,8 +622,8 @@ def run_preflight(slot_index, gpu, tasks, plastic):
     if not os.path.isfile(VENV_PY):
         rec["error"] = "no simulator venv"
     else:
-        log_path = os.path.join(OUT, "logs", "preflight_gpu%d.txt" % gpu)
-        res = run_child([VENV_PY, PREFLIGHT_PATH] + tasks, ensure_dir(os.path.join(WORK, "preflight_gpu%d" % gpu)),
+        log_path = os.path.join(OUT, "logs", "preflight_gpu%d_s%d.txt" % (gpu, slot_index))
+        res = run_child([VENV_PY, PREFLIGHT_PATH] + tasks, ensure_dir(os.path.join(WORK, "preflight_gpu%d_s%d" % (gpu, slot_index))),
                         child_env(gpu, plastic), log_path, gpu)
         rec["exit_code"] = res["exit_code"]
         rec["wall_s"] = res["wall_s"]
@@ -729,6 +751,12 @@ def make_entry(sc, kind, task, index, cmd, res, error, ckpts, extra=None):
         "last_iteration": iters[-1][0] if iters else None,
         "steps_per_s": statistics.median(sps) if sps else None,
         "peak_vram_mib": res["peak_vram_mib"],
+        "peak_ram_mib": res.get("peak_ram_mib"),
+        "ram_start_mib": res.get("ram_start_mib"),
+        "start_s": res.get("start_s"),
+        "iteration_s": median_seconds(res["text"], "Iteration"),
+        "collection_s": median_seconds(res["text"], "Collection"),
+        "learning_s": median_seconds(res["text"], "Learning"),
         "checkpoints": ckpts,
         "error": error,
     }
@@ -745,8 +773,17 @@ def run_step(sc, kind, task, index, cwd, cmd, log_name, with_ckpts=True, input_p
     return make_entry(sc, kind, task, index, shell_join(cmd), res, error, ckpts, extra)
 
 
+def dir_suffix(slots, index):
+    """Slots that train the same task need their own output folders."""
+    tasks = lambda slot: {s.get("task") for s in slot.get("steps") or [] if s.get("task")}
+    mine = tasks(slots[index])
+    shared = any(mine & tasks(other) for i, other in enumerate(slots) if i != index)
+    return "_s%d" % index if shared else ""
+
+
 class SlotCtx:
-    def __init__(self, slot, gpu, plastic):
+    def __init__(self, slot, gpu, plastic, suffix=""):
+        self.suffix = suffix
         self.slot = slot
         self.gpu = gpu
         self.plastic = plastic
@@ -762,7 +799,7 @@ class SlotCtx:
 
 def do_smoke(sc, step, index):
     task = step["task"]
-    cwd = os.path.join(OUT, "smoke", task)
+    cwd = os.path.join(OUT, "smoke", task + sc.suffix)
     cmd = train_cmd(task, step.get("num_envs", SMOKE_ENVS), step.get("max_iterations", 5),
                     step.get("save_interval", 2), step.get("seed", 1))
     entry = run_step(sc, "smoke", task, index, cwd, cmd, "%d_%d_smoke_%s.txt" % (sc.slot, index, task))
@@ -801,7 +838,7 @@ def do_bench(sc, step, index):
 def do_resume_test(sc, step, index):
     task = step["task"]
     seed = int(step.get("seed", 1))
-    base = os.path.join(OUT, "resume_test", task)
+    base = os.path.join(OUT, "resume_test", task + sc.suffix)
     shutil.rmtree(base, ignore_errors=True)
     run_root = os.path.join(base, "logs", "rsl_rl", task)
     env = child_env(sc.gpu, sc.plastic)
@@ -883,7 +920,7 @@ def do_train(sc, step, index):
     save_interval = int(step["save_interval"])
     seed = int(step.get("seed", 1))
     extra_args = [str(a) for a in (step.get("extra_args") or [])]
-    cwd = os.path.join(OUT, task)
+    cwd = os.path.join(OUT, task + sc.suffix)
     resume_info = None
     resume_args = []
     input_paths = []
@@ -1013,7 +1050,8 @@ def run_slot(slot_index, slot, spec):
     if not steps:
         set_slot(slot_index, status="empty")
         return
-    sc = SlotCtx(slot_index, gpu, bool(spec.get("plastic_gears", False)))
+    sc = SlotCtx(slot_index, gpu, bool(spec.get("plastic_gears", False)),
+                 dir_suffix(spec.get("slots") or [slot], slot_index if spec.get("slots") else 0))
     if spec.get("preflight"):
         ok, error = run_preflight(slot_index, gpu, run_preflight_tasks(steps), sc.plastic)
         if not ok:
@@ -1046,11 +1084,17 @@ def run_slot(slot_index, slot, spec):
     set_slot(slot_index, status="done")
 
 
-def run_slot_guarded(slot_index, slot, spec):
+def run_slot_guarded(slot_index, slot, spec, finished):
+    """Run one slot: after slot "after" has finished, then "delay_s" seconds later."""
     try:
+        if slot.get("after") is not None:
+            finished[slot["after"]].wait()
+        time.sleep(max(0.0, min(float(slot.get("delay_s") or 0), remaining())))
         run_slot(slot_index, slot, spec)
     except Exception:
         set_slot(slot_index, status="error", error=traceback.format_exc())
+    finally:
+        finished[slot_index].set()
 
 
 def load_spec():
@@ -1070,14 +1114,13 @@ def validate_spec(spec):
     slots = spec.get("slots")
     if not isinstance(slots, list) or not slots:
         raise JobError("spec.slots must be a non-empty list")
-    seen = set()
     for i, slot in enumerate(slots):
         gpu = slot.get("gpu")
         if not isinstance(gpu, int) or isinstance(gpu, bool) or gpu < 0:
             raise JobError("slot %d: gpu must be a non-negative integer" % i)
-        if gpu in seen:
-            raise JobError("gpu %d is used by two slots" % gpu)
-        seen.add(gpu)
+        after = slot.get("after")  # two slots may share a GPU
+        if after is not None and (not isinstance(after, int) or not 0 <= after < i):
+            raise JobError("slot %d: after must be the index of an earlier slot" % i)
         for j, step in enumerate(slot.get("steps") or []):
             kind = step.get("kind")
             if kind not in HANDLERS:
@@ -1136,7 +1179,8 @@ def main():
         sys.exit(1)
 
     set_status("running")
-    threads = [threading.Thread(target=run_slot_guarded, args=(i, slot, spec), name="slot%d" % i)
+    finished = [threading.Event() for _ in spec["slots"]]
+    threads = [threading.Thread(target=run_slot_guarded, args=(i, slot, spec, finished), name="slot%d" % i)
                for i, slot in enumerate(spec["slots"])]
     for thread in threads:
         thread.start()

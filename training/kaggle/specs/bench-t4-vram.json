@@ -1,0 +1,50 @@
+{
+ "label": "bench-t4-vram-0101",
+ "deadline_s": 3500,
+ "plastic_gears": false,
+ "preflight": false,
+ "slots": [
+  {
+   "gpu": 0,
+   "steps": [
+    {
+     "kind": "train",
+     "task": "turn_fast",
+     "num_envs": 12288,
+     "max_iterations": 15,
+     "save_interval": 1000,
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "gpu": 1,
+   "after": 0,
+   "steps": [
+    {
+     "kind": "train",
+     "task": "turn_fast",
+     "num_envs": 6144,
+     "max_iterations": 50,
+     "save_interval": 1000,
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "gpu": 1,
+   "after": 0,
+   "delay_s": 180,
+   "steps": [
+    {
+     "kind": "train",
+     "task": "turn_fast",
+     "num_envs": 6144,
+     "max_iterations": 30,
+     "save_interval": 1000,
+     "seed": 2
+    }
+   ]
+  }
+ ]
+}
