@@ -29,7 +29,9 @@ from typing import Any, Iterator
 
 NAV_ROOT = Path(__file__).resolve().parents[2]
 KAGGLE_DIR = NAV_ROOT / "training" / "kaggle"
-RUNS_DIR = NAV_ROOT / "training" / "runs"
+# The relay (scratchpad/kag) runs this file from one worktree and trains the code of another.
+SRC_ROOT = Path(os.environ.get("MICRODUCK_SRC_ROOT") or NAV_ROOT).resolve()
+RUNS_DIR = Path(os.environ.get("MICRODUCK_RUNS_DIR") or NAV_ROOT / "training" / "runs")
 BUILD_DIR = NAV_ROOT / "build" / "kaggle"
 SRC_DIR = BUILD_DIR / "src"
 CKPT_DIR = BUILD_DIR / "ckpts"
@@ -39,9 +41,9 @@ LOGS_DIR = BUILD_DIR / "logs"
 LOCK_PATH = BUILD_DIR / ".manifest.lock"
 MANIFEST_PATH = KAGGLE_DIR / "manifest.json"
 JOB_PATH = KAGGLE_DIR / "job.py"
-WALK_NPZ = NAV_ROOT / "training" / "banks" / "walk.npz"
+WALK_NPZ = SRC_ROOT / "training" / "banks" / "walk.npz"
 
-SIM_ROOT = NAV_ROOT.parent / "microduck_rl"
+SIM_ROOT = Path(os.environ.get("MICRODUCK_RL_ROOT") or NAV_ROOT.parent / "microduck_rl")
 SIM_COMMIT = "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf"
 WALK_SHA256 = "07c2adf0a6c884ad2618c460b7cea37c5e62545341b551d2a7c505be623e7153"
 
@@ -54,6 +56,7 @@ NAV_ALLOW_FILES = (
     "training/kaggle/__init__.py",
     "training/kaggle/job.py",
     "training/README.md",
+    "training/banks/rest.npz",  # lie_down start states
 )
 SRC_FILES = ("microduck_rl.tar.gz", "nav_training.tar.gz", "walk.npz")
 STEP_KINDS = {"smoke", "resume_test", "bench", "train", "distill"}
@@ -173,7 +176,7 @@ def git(*args: str) -> str:
 
 
 def nav_head() -> str | None:
-    res = subprocess.run(["git", "-C", str(NAV_ROOT), "rev-parse", "HEAD"],
+    res = subprocess.run(["git", "-C", str(SRC_ROOT), "rev-parse", "HEAD"],
                          capture_output=True, text=True)
     return res.stdout.strip() if res.returncode == 0 else None
 
@@ -197,9 +200,9 @@ def make_tar_gz(members: list[tuple[str, Path]]) -> bytes:
 
 def nav_allowlist() -> list[str]:
     names = set(NAV_ALLOW_FILES)
-    names.update(rel(p) for p in (NAV_ROOT / "training").glob("*.py"))
+    names.update(p.relative_to(SRC_ROOT).as_posix() for p in (SRC_ROOT / "training").glob("*.py"))
     names_sorted = sorted(names)
-    missing = [n for n in names_sorted if not (NAV_ROOT / n).is_file()]
+    missing = [n for n in names_sorted if not (SRC_ROOT / n).is_file()]
     if missing:
         die(f"allowlisted nav files missing: {missing}")
     return names_sorted
@@ -271,7 +274,7 @@ def cmd_stage_src(_: argparse.Namespace) -> None:
     (SRC_DIR / "microduck_rl.tar.gz").write_bytes(archive.stdout)
 
     (SRC_DIR / "nav_training.tar.gz").write_bytes(
-        make_tar_gz([(n, NAV_ROOT / n) for n in nav_files]))
+        make_tar_gz([(n, SRC_ROOT / n) for n in nav_files]))
     shutil.copyfile(WALK_NPZ, SRC_DIR / "walk.npz")
 
     files = {n: sha256_file(SRC_DIR / n) for n in SRC_FILES}
@@ -737,18 +740,24 @@ def cmd_fetch(args: argparse.Namespace) -> None:
 
     out = RUNS_DIR / args.label / f"v{version}"
     out.mkdir(parents=True, exist_ok=True)
-    kaggle("kernels", "output", f"{sub['kernel']}/{version}", "-p", str(out), "-o")
+    if not args.downloaded:
+        kaggle("kernels", "output", f"{sub['kernel']}/{version}", "-p", str(out), "-o")
 
     ckpts = [inspect_checkpoint(p, out, torch) for p in sorted(out.rglob("model_*.pt"))]
     bad = [c["file"] for c in ckpts if not c["loadable"]]
 
-    report_path = out / "job_report.json"
+    report_path = next((p for p in (out / "out" / "job_report.json", out / "job_report.json")
+                        if p.is_file()), out / "job_report.json")
     if report_path.is_file():
         report = read_json(report_path)
+        want = (sub.get("source") or {}).get("nav_tree_sha256")
+        got = (report.get("source") or {}).get("nav_tree_sha256")
+        print(f"source hash: {'MATCH' if want == got else 'MISMATCH'} (pushed {want}, ran {got})")
         for st in report.get("steps", []):
             print(f"  {st.get('slot')}/{st.get('kind')}/{st.get('task')}: exit={st.get('exit_code')} "
                   f"last_iter={st.get('last_iteration')} steps/s={st.get('steps_per_s')} "
-                  f"peak_vram_mib={st.get('peak_vram_mib')} error={st.get('error')}")
+                  f"iteration_s={st.get('iteration_s')} peak_vram_mib={st.get('peak_vram_mib')} "
+                  f"peak_ram_mib={st.get('peak_ram_mib')} error={st.get('error')}")
 
     with manifest_lock():
         m2 = load_manifest()
@@ -789,6 +798,72 @@ def cmd_logs(args: argparse.Namespace) -> None:
             print(line)
 
 
+# ---------------------------------------------------------------- relay (no Kaggle login on this PC)
+
+def cmd_relay_stage(args: argparse.Namespace) -> None:
+    """Stage the source, checkpoints and kernel folder that the relay uploads."""
+    spec = read_json(Path(args.spec))
+    validate_spec(spec)
+    label = spec["label"]
+    if latest_submission(load_manifest(), label) or (RUNS_DIR / label).exists():
+        die(f"label {label} is used; choose a new one")
+    if spec_has_distill(spec):
+        die("the relay does not upload demonstrations; distill steps are not supported")
+    if not 0 < spec["deadline_s"] <= SESSION_LIMIT_S:
+        die(f"deadline_s must be in (0, {SESSION_LIMIT_S}]")
+    if CKPT_DIR.exists():
+        shutil.rmtree(CKPT_DIR)
+    # "resume": {"path": ".../<run>/model_N.pt"} stages that file from this PC
+    for slot in spec["slots"]:
+        for step in slot["steps"]:
+            path = (step.get("resume") or {}).get("path")
+            if not path:
+                if step.get("resume"):
+                    die('the relay needs "resume": {"path": ".../model_N.pt"}')
+                continue
+            src = (SRC_ROOT / path).resolve()
+            run = step["resume"].get("run") or src.parent.name
+            cmd_stage_ckpt(argparse.Namespace(files=[str(src)], task=step["task"], run=run))
+            step["resume"] = {"file": f"{step['task']}__{run}__{src.name}"}
+    cmd_stage_src(args)
+    build_kernel_dir(spec)
+    write_json(KERNELS_DIR / f"{label}.spec.json", spec)
+    print("RELAY_JSON " + json.dumps({"label": label, "deadline_s": spec["deadline_s"],
+                                      "ckpts": spec_needs_ckpt(spec)}))
+
+
+def cmd_relay_record(args: argparse.Namespace) -> None:
+    spec = read_json(KERNELS_DIR / f"{args.label}.spec.json")
+    source = read_json(SRC_DIR / "SOURCE.json")
+    with manifest_lock():
+        m = load_manifest()
+        m["datasets"]["src"] = {"id": DATASETS["src"]["id"], "version": args.src_version,
+                                "uploaded_at": now_iso(), "message": None, "content": source}
+        m["submissions"].append({
+            "label": args.label, "kernel": f"{OWNER}/microduck-{args.label}",
+            "version": args.version, "pushed_at": now_iso(), "spec": spec,
+            "src_dataset_version": args.src_version, "ckpt_dataset_version": args.ckpt_version,
+            "demos_dataset_version": None, "source": source, "source_root": str(SRC_ROOT),
+            "status": "queued", "status_at": now_iso(),
+            "local_dir": str(RUNS_DIR / args.label / f"v{args.version}"),
+            "checkpoints": [], "notes": "pushed by the relay",
+        })
+        save_manifest(m)
+
+
+def cmd_relay_status(args: argparse.Namespace) -> None:
+    with manifest_lock():
+        m = load_manifest()
+        sub = latest_submission(m, args.label)
+        if sub is None:
+            die(f"no submission labelled {args.label}")
+        if args.status:
+            sub["status"] = args.status
+            sub["status_at"] = now_iso()
+            save_manifest(m)
+    print("RELAY_JSON " + json.dumps({"kernel": sub["kernel"], "version": sub["version"]}))
+
+
 # ---------------------------------------------------------------- CLI
 
 def build_parser() -> argparse.ArgumentParser:
@@ -817,6 +892,17 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("label", nargs="?")
     f = sub.add_parser("fetch", help="download a kernel's output and inspect its checkpoints")
     f.add_argument("label")
+    f.add_argument("--downloaded", action="store_true", help="the output is already in place")
+    rs = sub.add_parser("relay-stage", help="relay: stage source, checkpoints and kernel folder")
+    rs.add_argument("spec", metavar="SPEC.json")
+    rr = sub.add_parser("relay-record", help="relay: record a pushed kernel")
+    rr.add_argument("label")
+    rr.add_argument("--version", type=int, required=True)
+    rr.add_argument("--src-version", type=int, default=None)
+    rr.add_argument("--ckpt-version", type=int, default=None)
+    rt = sub.add_parser("relay-status", help="relay: look up or set a kernel status")
+    rt.add_argument("label")
+    rt.add_argument("status", nargs="?")
     lg = sub.add_parser("logs", help="print the tail of a kernel's log")
     lg.add_argument("label")
     lg.add_argument("--lines", type=int, default=60)
@@ -833,6 +919,9 @@ def main(argv: list[str] | None = None) -> None:
         "stage-demos": cmd_stage_demos,
         "upload-demos": lambda a: cmd_upload("demos", a.message),
         "push": cmd_push,
+        "relay-stage": cmd_relay_stage,
+        "relay-record": cmd_relay_record,
+        "relay-status": cmd_relay_status,
         "status": cmd_status,
         "fetch": cmd_fetch,
         "logs": cmd_logs,

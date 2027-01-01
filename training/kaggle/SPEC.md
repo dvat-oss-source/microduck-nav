@@ -71,3 +71,36 @@ push code copies training/kaggle/job.py to run.py and replaces the single line `
 - `python -m training.kaggle.ops stage-demos TRAIN_DIR HELDOUT_DIR`: needs the simulator venv python (numpy). Both directories must hold a valid `<skill>.npz` for each of the 9 skills: key `skill` equal to the skill name, and `obs` [N,65] and `action` [N,15] float arrays with equal N >= 1 and all values finite. Other .npz files are ignored. Only the 18 valid files are copied to `build/kaggle/demos/{train,heldout}/`, with `demos.json` and `dataset-metadata.json` (private). If any file fails, nothing is copied.
 - `python -m training.kaggle.ops upload-demos [-m MESSAGE]`: creates or versions the private dataset `dylanvatanapradit/microduck-demos`, the same way as upload-src and upload-ckpt. The manifest records it under `datasets.demos`.
 - `push` of a spec with a distill step needs `datasets.demos` in the manifest, and the staged `build/kaggle/demos/demos.json` must equal the uploaded content. Otherwise it stops before the kaggle call. Submission records have `demos_dataset_version`.
+
+## Relay from the GPU PC (2027-01-01)
+
+The PC has no Kaggle login. On the Mac, `scratchpad/kag` runs the pipeline:
+
+- `kag push WORKTREE SPEC`: trains the code in WORKTREE. SPEC is a PC path (absolute, or relative to WORKTREE). Use a new label for each push. The command takes a lock, uploads the source, pushes the kernel and returns when it is "running".
+- `kag status LABEL`
+- `kag fetch LABEL`: output goes to `/root/microduck/microduck-nav/training/runs/LABEL/v1` (the job files are in `out/`). It prints "source hash: MATCH" or "MISMATCH". Do not use the result of a MISMATCH.
+
+Rules:
+- `ops.py`, `job.py` and `manifest.json` come from /root/microduck/wt/kaggle. The training code (`training/*.py`, `walk.npz`, `rest.npz`) comes from WORKTREE. The simulator is /root/microduck/microduck_rl.
+- To resume, give `"resume": {"path": "<.../run/model_N.pt>"}` (a PC path, absolute or relative to WORKTREE; optional "run"). The relay uploads the file.
+- `distill` steps are not supported by the relay.
+- The Kaggle CLI cannot cancel a kernel. Set a correct `deadline_s`. The job stops its training 900 s before this time.
+- At most 2 GPU sessions run at the same time. Kaggle refuses the third push.
+
+Slots can share a GPU. Optional slot fields: `"after": i` (start after slot i ends) and `"delay_s": n` (then wait n seconds). Start a second model on the same GPU 180 s after the first, because the setup has a RAM peak. Slots that train the same task write to `out/<task>_s<slot>/`. Each step reports `peak_vram_mib` (the whole GPU), `peak_ram_mib` and `ram_start_mib` (the whole host), `iteration_s`, `collection_s`, `learning_s` and `start_s`.
+
+
+## VRAM benchmark (2027-01-01, `kag` label bench-t4-vram-0101, turn_fast, one T4 = 15360 MiB)
+
+Spec: `training/kaggle/specs/bench-t4-vram.json`. The two T4 ran one after the other, so the RAM values are for one T4.
+
+| Setup on one T4 | steps/s (total) | seconds for each update (each model) | peak VRAM | peak host RAM |
+|---|---|---|---|---|
+| 1 x 12288 | failed: CUDA out of memory after 1 iteration (that iteration: 15216) | 19.4 | 14887 MiB (96.9%) | 28425 MiB |
+| 2 x 6144 | 18650 (9317 + 9335) | 15.8 | 12243 MiB (79.7%) | 5576 MiB |
+| 1 x 6144 (the same slots, when alone) | 20348 | 7.25 | not measured | not measured |
+
+Best VRAM fill: 2 x 6144 on each T4, second model 180 s after the first. Do not use 12288. Older runs: 1 x 4096 gave 20700 steps/s with 3819 MiB, 1 x 8192 gave 17900 steps/s with 8875 MiB.
+
+Not measured: both T4 with 2 x 6144 at the same time (4 processes on 4 CPUs). The RAM values predict that the host RAM is sufficient.
+
