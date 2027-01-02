@@ -122,3 +122,24 @@ def test_range_bias_correction_moves_a_marker_farther():
         loc.p = LocalizerParams(range_bias_px=bias)
         far[bias] = Localizer._apply_camera_model(loc, [det], SimpleNamespace(q=None))[0].range_h
     assert far[0.7] / far[0.0] == pytest.approx(16.0 / 15.3, rel=0.01)
+
+
+def test_localize_gives_the_filter_its_measured_sensor_errors():
+    import math
+    from types import SimpleNamespace
+
+    from nav.actions import skills as S
+
+    seen = {}
+
+    def make_fsm(ctx, **kw):
+        seen.update(kw)
+        raise StopIteration
+
+    nav = SimpleNamespace(policy="walker", make_fsm=make_fsm)
+    ctx = SimpleNamespace(nav=nav, sim=SimpleNamespace(policy_key="walker"), t=0.0)
+    try:
+        S.LocalizeSkill().start(ctx)
+    except StopIteration:
+        pass
+    assert seen["sigma_bearing"] == math.radians(1.0) and seen["range_bias_px"] == 0.7

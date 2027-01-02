@@ -304,6 +304,9 @@ class LocalizeSkill(_FSMSkill):
     # frames average the noise but not this, and the estimate converges on a wrong position. Measured on nav.sim
     # renders; a real camera needs its own value.
     RANGE_BIAS_PX = 0.7
+    # rad. The filter's 5 deg default is about 100 times the bearing error of the renders, so the less exact ranges
+    # steered the estimate and the position covariance fell too slowly for the time budget.
+    SIGMA_BEARING = math.radians(1.0)
 
     def __init__(self, prior=None, p0_pos=0.10, p0_head=math.radians(10), seed=0):
         self.prior, self.p0_pos, self.p0_head, self.seed = prior, float(p0_pos), float(p0_head), int(seed)
@@ -315,7 +318,8 @@ class LocalizeSkill(_FSMSkill):
         ensure_policy(ctx.sim, ctx.nav.policy)
         self.fsm = ctx.nav.make_fsm(ctx, mode="learned+fiducial", prior=self.prior, seed=self.seed,
                                     p0_pos=self.p0_pos, p0_head=self.p0_head,
-                                    range_bias_px=self.RANGE_BIAS_PX)
+                                    range_bias_px=self.RANGE_BIAS_PX,
+                                    sigma_bearing=self.SIGMA_BEARING)
         self.fsm.start(tuple(self.fsm.localizer.pose), task="nav")     # sets the map for the turn check
         self.fsm.localization_events.append(dict(t=ctx.t, event="localize_begin"))
         self._last_cmd = np.zeros(3)
