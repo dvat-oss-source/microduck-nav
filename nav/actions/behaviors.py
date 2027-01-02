@@ -122,7 +122,8 @@ class WalkDistance(Behavior):
     name = "walk_distance"
     channels = frozenset({"twist"})
 
-    def __init__(self, distance, direction_deg=0.0, speed=0.2, tol=0.03):
+    def __init__(self, distance, direction_deg=0.0, speed=0.2, tol=0.03, floor=None):
+        self.floor = floor             # smallest command to use instead of DEADBAND (may exceed VX_MIN)
         self.distance, self.dir = float(distance), math.radians(direction_deg)
         self.speed, self.tol = float(speed), float(tol)
 
@@ -145,10 +146,11 @@ class WalkDistance(Behavior):
         c, s = math.cos(p[2]), math.sin(p[2])
         u = np.array([c * self.axis[0] + s * self.axis[1], -s * self.axis[0] + c * self.axis[1]])
         kind = "fwd" if u[0] > 0.7 else "back" if u[0] < -0.7 else "side"
-        v = max(DEADBAND[kind], min(self.speed, 0.12 + 1.5 * remaining))
+        v = max(self.floor or DEADBAND[kind], min(self.speed, 0.12 + 1.5 * remaining))
         vb = u * v
         wz = float(np.clip(1.5 * wrap(self.yaw0 - p[2]), -0.8, 0.8))
-        cmd = np.array([np.clip(vb[0], VX_MIN, VX_MAX), np.clip(vb[1], -VY_MAX, VY_MAX), wz], np.float32)
+        lo = min(VX_MIN, -self.floor) if self.floor else VX_MIN
+        cmd = np.array([np.clip(vb[0], lo, VX_MAX), np.clip(vb[1], -VY_MAX, VY_MAX), wz], np.float32)
         return Partial(twist=cmd), RUNNING
 
 
@@ -157,9 +159,10 @@ def Strafe(distance, speed=0.3):
     return WalkDistance(abs(distance), 90.0 if distance >= 0 else -90.0, speed=speed)
 
 
-def BackUp(distance=0.15, speed=0.3):
-    """Backwards walking needs |vx| >= ~0.28: velstand's dead band is wider going backwards."""
-    return WalkDistance(abs(distance), 180.0, speed=speed)
+def BackUp(distance=0.15, speed=0.35):
+    """Backwards walking needs |vx| >= ~0.28 on the 14-joint model and 0.35 on the jaw model, where -0.3 does
+    not move velstand: its dead band is wider going backwards."""
+    return WalkDistance(abs(distance), 180.0, speed=speed, floor=0.35)
 
 
 class Orbit(Behavior):

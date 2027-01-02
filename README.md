@@ -47,7 +47,7 @@ The results are from `nav.sim` (simulation only, no hardware) with very small sa
 | `walk_velocity` | heuristic | verified | 2/2, 0 falls | open loop; forward commands below 0.25 often do not start |
 | `walk_distance` | heuristic | verified | 2/2, 0 falls | forward commands below 0.25 often do not start on the jaw model; policy=KEY picks a walker |
 | `strafe` | heuristic | verified | 2/2, 0 falls | small lateral gain |
-| `back_up` | heuristic | experimental | 0/2, 0 falls | needs a speed of 0.28 or more, forward or back |
+| `back_up` | heuristic | verified | 5/5, 0 falls | needs a command of 0.35 or more on the jaw model |
 | `turn_in_place` | heuristic | verified | 2/2, 0 falls | velstand walker |
 | `turn_toward` | heuristic | verified | 2/2, 0 falls | true object position |
 | `orbit` | heuristic | verified | 2/2, 0 falls | true object position |
@@ -74,9 +74,9 @@ The results are from `nav.sim` (simulation only, no hardware) with very small sa
 | `kick_in_place` | policy | verified | 3/3, 0 falls | ball must be at the foot |
 | `push_ball` | heuristic | experimental | 1/2, 0 falls | true ball position; can time out |
 | `ground_pick` | policy | verified | 3/3, 0 falls | lifts nothing |
-| `kick_from_walk` | policy | verified | 3/3, 0 falls | works from the test start pose; did not move the ball after goto in the apartment mission (2/2 seeds); right foot; true ball position |
+| `kick_from_walk` | policy | verified | 3/3, 0 falls | works from 0.5 m behind the ball; often misses from farther away, and did so after goto in the apartment mission (2/2 seeds); right foot; true ball position |
 | `pick_from_walk` | policy | experimental | 3/3, 0 falls | blind scoop, lifts nothing; mjlab 140/160 |
-| `grasp` | policy | experimental | 0/3, 1 falls | does not hold in nav.sim, can fall (mjlab evaluator 32/32 held 2 s, no final check); object must be 125 mm ahead +/-3 mm, the policy does not see it; head touches the floor in the grip |
+| `grasp` | policy | experimental | 0/3, 1 falls | nav.sim 0/3 held, 1 fall; do not rely on it (mjlab evaluator 32/32 held 2 s, no final check); object must be 125 mm ahead +/-3 mm, the policy does not see it; head touches the floor in the grip |
 | `grasp_v3` | policy | experimental | 0/3, 2 falls | does not hold the object in nav.sim; can fall |
 | `roulade` | policy | verified | 3/3, 0 falls | - |
 | `bow` | heuristic | verified | 2/2, 0 falls | shallow (heuristic) |

@@ -382,7 +382,7 @@ class PickFromWalk(MouthSkill):
 
 
 class Grasp(MouthSkill):
-    """Grasp policy. The object must be 12.5 cm straight ahead (+-1 cm); nothing steers the robot to it.
+    """Grasp policy. The object must be 12.5 cm straight ahead (+-3 mm); nothing steers the robot to it.
     Needs Sim(grasp_object=True). Success = the object is in the mouth and off the floor at the end."""
 
     def __init__(self, key="grasp_v2", seconds=8.0, **kw):       # the training episode: one 4 s period, then hold

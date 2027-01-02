@@ -111,8 +111,7 @@ CATALOG: list[ActionSpec] = [
                lambda distance=0.2, **kw: S.BehaviorSkill(B.Strafe(distance, **kw)), status="verified"),
     ActionSpec("back_up", "locomotion", "heuristic", "Walk backwards.",
                ("velstand",), (), STAND, {"add": ["backed_up"], "at": None, "near": None}, 3.0,
-               lambda distance=0.15, **kw: S.BehaviorSkill(B.BackUp(distance, **kw)), status="experimental",
-               notes="on the jaw model velstand often does not start backwards from rest"),
+               lambda distance=0.15, **kw: S.BehaviorSkill(B.BackUp(distance, **kw)), status="verified"),
     ActionSpec("turn_in_place", "locomotion", "heuristic", "Rotate by an angle / to a heading, closed loop on yaw.",
                ("velstand",), (), STAND, {"add": ["turned"]}, 3.0,
                lambda angle=None, heading=None, **kw: S.BehaviorSkill(B.TurnInPlace(

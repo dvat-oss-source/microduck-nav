@@ -30,7 +30,7 @@ policy shares one 61D observation layout, so all of them can be swapped at runti
 | `walk_velocity` | locomotion | heuristic | verified | velstand | - |
 | `walk_distance` | locomotion | heuristic | verified | velstand | - |
 | `strafe` | locomotion | heuristic | verified | velstand | - |
-| `back_up` | locomotion | heuristic | experimental | velstand | - |
+| `back_up` | locomotion | heuristic | verified | velstand | - |
 | `turn_in_place` | locomotion | heuristic | verified | velstand | - |
 | `turn_toward` | locomotion | heuristic | verified | velstand | - |
 | `orbit` | locomotion | heuristic | verified | velstand | - |

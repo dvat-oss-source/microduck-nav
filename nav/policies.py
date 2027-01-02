@@ -154,7 +154,7 @@ REGISTRY: dict[str, dict] = {
                            note="2026-12-27 snapshot; no object is gripped"),
     "grasp_v2": dict(path="runs/mouth_v1/grasp_v2.onnx", kind="grasp_v2", command_mode="phase", source="user",
                      task="grasp_v2", robot="allcollisions", period_s=4.0, end_phase=1.0, status="experimental",
-                     score="mjlab seeds 1000-1001: 32/32 held 2 s, 0 falls; no final check", note="r0102_grasp_p1"),
+                     score="mjlab seeds 1000-1001: 32/32 held 2 s, 0 falls; no final check; nav.sim 0/3 held, 1 fall", note="r0102_grasp_p1"),
     "grasp_v3": dict(path="runs/mouth_v1/grasp_v3.onnx", kind="grasp_v3", command_mode="phase", source="user",
                      task="grasp_v3", robot="allcollisions", period_s=4.0, end_phase=1.0, status="experimental",
                      score="no accepted score; export of e_fit", note="e_fit model_850; 6 object shapes"),
