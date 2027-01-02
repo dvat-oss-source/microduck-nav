@@ -442,7 +442,14 @@ def trial_localize(seed, variant="apartment"):
     yaw, direction = rng.uniform(-math.pi, math.pi, 2)
     sign = 1 if rng.random() < 0.5 else -1
     cx, cy = centres[room][:2]
-    gt = w.sim.reset(seed, start_pose=(cx, cy, yaw), extra={"policy": NAV_WALKER})
+    for _ in range(20):
+        try:
+            gt = w.sim.reset(seed, start_pose=(cx, cy, yaw), extra={"policy": NAV_WALKER})
+            break
+        except ValueError:                              # the head touches furniture at this heading: draw another
+            yaw = rng.uniform(-math.pi, math.pi)
+    else:
+        raise ValueError(f"no free heading in {room}")
     prior = (gt.pose2[0] + 0.10 * math.cos(direction), gt.pose2[1] + 0.10 * math.sin(direction),
              wrap(gt.pose2[2] + sign * math.radians(10.0)))
     skill = S.LocalizeSkill(prior=prior, p0_pos=0.10, p0_head=math.radians(10.0), seed=seed)

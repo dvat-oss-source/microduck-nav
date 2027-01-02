@@ -29,10 +29,10 @@ FALL_GRAVITY_Z = -0.5            # training.evaluate.FALL_GRAVITY_Z
 PASSES_REQUIRED = 152            # of 160
 
 
-def parse_seeds(text: str) -> list[int]:
+def parse_seeds(text: str, final: bool = False) -> list[int]:
     lo, _, hi = text.partition("-")
     seeds = list(range(int(lo), int(hi or lo) + 1))
-    if any(4000 <= s <= 4009 for s in seeds):
+    if not final and any(4000 <= s <= 4009 for s in seeds):
         raise ValueError("seeds 4000-4009 are reserved for the final run")
     return seeds
 
@@ -200,6 +200,7 @@ def main(argv=None) -> int:
     p.add_argument("--contact-ke", type=float)
     p.add_argument("--contact-kd", type=float)
     p.add_argument("--seeds", default="1000-1009")
+    p.add_argument("--final", action="store_true", help="allow the reserved seeds 4000-4009 (one run only)")
     p.add_argument("--trials-per-seed", type=int, default=16)
     p.add_argument("--out", type=Path)
     p.add_argument("--reference", type=Path, help="reuse (or write) the nav.sim trials")
@@ -216,7 +217,7 @@ def main(argv=None) -> int:
 
     from nav import policies as pol
 
-    seeds = parse_seeds(a.seeds)
+    seeds = parse_seeds(a.seeds, a.final)
     policy = pol.resolve(pol.verified_entry("walk"))
     sha = hashlib.sha256(Path(policy).read_bytes()).hexdigest()
     key = dict(seeds=seeds, trials_per_seed=a.trials_per_seed, policy_sha256=sha)
