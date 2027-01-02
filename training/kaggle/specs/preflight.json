@@ -1,0 +1,114 @@
+{
+  "label": "preflight",
+  "deadline_s": 3600,
+  "plastic_gears": false,
+  "preflight": true,
+  "slots": [
+    {
+      "gpu": 0,
+      "steps": [
+        {
+          "kind": "smoke",
+          "task": "turn_fast",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "resume_test",
+          "task": "turn_fast"
+        },
+        {
+          "kind": "bench",
+          "task": "turn_fast",
+          "num_envs_list": [
+            4096,
+            8192,
+            16384,
+            32768
+          ],
+          "iterations": 5
+        },
+        {
+          "kind": "smoke",
+          "task": "carry_walk",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "smoke",
+          "task": "pick_from_walk",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "smoke",
+          "task": "lie_down",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "smoke",
+          "task": "deep_squat",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        }
+      ]
+    },
+    {
+      "gpu": 1,
+      "steps": [
+        {
+          "kind": "smoke",
+          "task": "kick_from_walk",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "bench",
+          "task": "kick_from_walk",
+          "num_envs_list": [
+            4096,
+            8192,
+            16384,
+            32768
+          ],
+          "iterations": 5
+        },
+        {
+          "kind": "smoke",
+          "task": "bow_deep",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "smoke",
+          "task": "dance_steps",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "smoke",
+          "task": "grasp_v2",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        },
+        {
+          "kind": "smoke",
+          "task": "grasp_v3",
+          "num_envs": 64,
+          "max_iterations": 5,
+          "save_interval": 2
+        }
+      ]
+    }
+  ]
+}

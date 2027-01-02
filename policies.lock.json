@@ -1963,6 +1963,280 @@
    "action_scale": "1.0"
   }
  },
+ "roulade_user": {
+  "path": "runs/atlantis_final/roulade_flat_10749.onnx",
+  "kind": "roulade",
+  "command_mode": "zero",
+  "source": "user",
+  "duration_s": 2.0,
+  "md5": "dcd72c538d89c65e3f3f8cce57777ff7",
+  "size_bytes": 793686,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    20
+   ],
+   "joint_vel": [
+    20,
+    34
+   ],
+   "actions": [
+    34,
+    48
+   ],
+   "twist": [
+    48,
+    51
+   ],
+   "head_pose": [
+    51,
+    55
+   ],
+   "body_pose": [
+    55,
+    61
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 61,
+  "output_name": "actions",
+  "action_dim": 14,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command"
+  ],
+  "command_names": [
+   "twist"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "local",
+  "metadata_raw": {
+   "run_path": "local",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "command_names": "twist",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "action_scale": "1.0"
+  }
+ },
+ "pick_user_20k": {
+  "path": "runs/atlantis_final/groundpick_flat_20000run.onnx",
+  "kind": "pick",
+  "command_mode": "phase",
+  "source": "user",
+  "period_s": 4.0,
+  "end_phase": 0.7,
+  "duration_s": 2.8,
+  "md5": "9d4740208a12ce0ac17f0736f0c1f038",
+  "size_bytes": 793686,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    20
+   ],
+   "joint_vel": [
+    20,
+    34
+   ],
+   "actions": [
+    34,
+    48
+   ],
+   "twist": [
+    48,
+    51
+   ],
+   "head_pose": [
+    51,
+    55
+   ],
+   "body_pose": [
+    55,
+    61
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 61,
+  "output_name": "actions",
+  "action_dim": 14,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command"
+  ],
+  "command_names": [
+   "twist"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "local",
+  "metadata_raw": {
+   "run_path": "local",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "command_names": "twist",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "action_scale": "1.0"
+  }
+ },
  "velstand_flat": {
   "path": "runs/atlantis_final/velstand_flat_ws_2999.onnx",
   "kind": "walk",
@@ -2790,6 +3064,1602 @@
    "command_names": "twist,head_pose,body_pose",
    "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
    "action_scale": "1.0"
+  }
+ },
+ "kick_from_walk": {
+  "path": "runs/mouth_v1/kick_from_walk_c03.onnx",
+  "kind": "kick_right",
+  "command_mode": "zero",
+  "source": "user",
+  "task": "kick_from_walk",
+  "robot": "groundcontact",
+  "duration_s": 3.0,
+  "needs_ball": true,
+  "note": "c03 model_1998",
+  "md5": "29f4f8e8d8ecd54e79087255d85b00df",
+  "size_bytes": 802851,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "~/projects/microduck-nav/training/runs/c03-turn-fast-net-kick-r1/v1/out/kick_from_walk/logs/rsl_rl/kick_from_walk/2026-12-21_23-56-58_ball_kick_right/model_1998.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "42935d0331b72b713788996afe8bdde3280397857a4b6aa6c4b9144520649b25",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "kick_from_walk",
+   "mouth": "robot",
+   "run_path": "~/projects/microduck-nav/training/runs/c03-turn-fast-net-kick-r1/v1/out/kick_from_walk/logs/rsl_rl/kick_from_walk/2026-12-21_23-56-58_ball_kick_right/model_1998.pt",
+   "command_names": "twist,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "1998"
+  },
+  "status": "verified",
+  "score": "final seeds 4000-4009: mjlab 159/160, nav.sim 160/160"
+ },
+ "deep_squat": {
+  "path": "runs/mouth_v1/deep_squat_c10.onnx",
+  "kind": "deep_squat",
+  "command_mode": "phase",
+  "source": "user",
+  "task": "deep_squat",
+  "robot": "groundcontact",
+  "period_s": 4.0,
+  "end_phase": 1.0,
+  "note": "c10 model_1998",
+  "md5": "8918efa62c58fb2c9175783c70f1c7e4",
+  "size_bytes": 802833,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "~/projects/microduck-nav/training/runs/c10-carry-warm-squat-r1/v1/out/deep_squat/logs/rsl_rl/deep_squat/2026-12-22_05-25-18_ground_pick/model_1998.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "60a5cec969619bf2363b2bc9a558db11a982d9749b4de1b2f617f6e7cba5903f",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "deep_squat",
+   "mouth": "robot",
+   "run_path": "~/projects/microduck-nav/training/runs/c10-carry-warm-squat-r1/v1/out/deep_squat/logs/rsl_rl/deep_squat/2026-12-22_05-25-18_ground_pick/model_1998.pt",
+   "command_names": "twist,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "1998"
+  },
+  "status": "verified",
+  "score": "final seeds 4000-4009: mjlab 158/160, nav.sim 160/160"
+ },
+ "carry_walk": {
+  "path": "runs/mouth_v1/carry_walk_pc_10998.onnx",
+  "kind": "walk",
+  "command_mode": "twist",
+  "source": "user",
+  "task": "carry_walk",
+  "robot": "walk",
+  "head_pose": [
+   0.0,
+   -0.2,
+   0.0,
+   0.0
+  ],
+  "note": "PC model_10998. Simulated 10\u201340 g loads at 0.15 m/s. No free-object grip test.",
+  "md5": "9f7ed9181fbff25e509ea259c6ffe11a",
+  "size_bytes": 802813,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "head_pose",
+   "body_pose",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "/root/microduck/runs/repair_1227_carry_walk/logs/rsl_rl/carry_walk/2026-12-27_04-00-58_velocity/model_10998.pt",
+  "metadata_raw": {
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "checkpoint_sha256": "9919f06b1035f317c065e14345d80b46f8dc504e0212ef8ae34b7fa452fee1e6",
+   "command_names": "twist,head_pose,body_pose,mouth",
+   "run_path": "/root/microduck/runs/repair_1227_carry_walk/logs/rsl_rl/carry_walk/2026-12-27_04-00-58_velocity/model_10998.pt",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "task_id": "carry_walk",
+   "action_scale": "1.0",
+   "layout": "mouth-v1",
+   "export_dirty": "false",
+   "mouth": "robot",
+   "checkpoint": "10998",
+   "export_commit": "5cb94acc1"
+  },
+  "status": "verified",
+  "score": "final seeds 4000-4009: mjlab 476/480, nav.sim 480/480"
+ },
+ "bow_deep": {
+  "path": "runs/mouth_v1/bow_deep.onnx",
+  "kind": "bow_deep",
+  "command_mode": "phase",
+  "source": "user",
+  "task": "bow_deep",
+  "robot": "groundcontact",
+  "period_s": 4.0,
+  "end_phase": 1.0,
+  "status": "verified",
+  "score": "final seeds 4000-4009: mjlab 157/160, nav.sim 160/160",
+  "note": "model_4943",
+  "md5": "5f482f83d5aff82e27e453dab070f687",
+  "size_bytes": 802785,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "/root/microduck/runs/smoke_1227k_pilot/logs/rsl_rl/bow_deep/2026-12-27_18-02-49_ground_pick/model_4943.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "2375d20068b522630f99a531dc6f50a7a42371726f3f114b5c23529cc33b843b",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "bow_deep",
+   "mouth": "robot",
+   "run_path": "/root/microduck/runs/smoke_1227k_pilot/logs/rsl_rl/bow_deep/2026-12-27_18-02-49_ground_pick/model_4943.pt",
+   "command_names": "twist,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "4943"
+  }
+ },
+ "dance_steps": {
+  "path": "runs/mouth_v1/dance_steps.onnx",
+  "kind": "dance_steps",
+  "command_mode": "phase",
+  "source": "user",
+  "task": "dance_steps",
+  "robot": "groundcontact",
+  "period_s": 1.2,
+  "end_phase": 1.0,
+  "status": "experimental",
+  "score": "development seeds 1000-1009: mjlab 153/160, nav.sim training 160/160, 0 falls; no final check",
+  "note": "s1_10",
+  "md5": "84b28b4bb2df7400253b8f5a1a88a33c",
+  "size_bytes": 802733,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "/root/microduck/runs/r0102_dance_final/s1/s1_10.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "d8f93fda503e195626214c8a3973d4436c5f42656294ebda72ef46e9c564e6e6",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "dance_steps",
+   "mouth": "robot",
+   "run_path": "/root/microduck/runs/r0102_dance_final/s1/s1_10.pt",
+   "command_names": "twist,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "None"
+  }
+ },
+ "lie_down": {
+  "path": "runs/mouth_v1/lie_down.onnx",
+  "kind": "lie_down",
+  "command_mode": "phase",
+  "source": "user",
+  "task": "lie_down",
+  "robot": "allcollisions",
+  "period_s": 12.0,
+  "end_phase": 1.0,
+  "status": "experimental",
+  "score": "seeds 1000-1009: mjlab 125/160, nav.sim 33/160 (infer), 2/160 (training)",
+  "note": "model_4092",
+  "md5": "86fc712470f0fb84fc4ccc3129087e32",
+  "size_bytes": 802736,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "/root/microduck/runs/r0101_lie_a5/lie_down/model_4092.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "889d75c43f4b00c4b14e1fe40bc0cf91c6908a54d634971691bf0e5d4d07b989",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "lie_down",
+   "mouth": "robot",
+   "run_path": "/root/microduck/runs/r0101_lie_a5/lie_down/model_4092.pt",
+   "command_names": "twist,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "4092"
+  }
+ },
+ "turn_fast": {
+  "path": "runs/mouth_v1/turn_fast.onnx",
+  "kind": "walk",
+  "command_mode": "twist",
+  "source": "user",
+  "task": "turn_fast",
+  "robot": "walk",
+  "status": "experimental",
+  "score": "nav.sim 160/160 (training and infer), 0 falls; mjlab 95/160, 1 fall (drift)",
+  "note": "2026-12-27 snapshot",
+  "md5": "82a17808c7a153a08981d8618cd7d2ab",
+  "size_bytes": 802806,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "head_pose",
+   "body_pose",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "/root/microduck/runs/smoke_1227i_turn_p1/logs/rsl_rl/turn_fast/2026-12-27_17-51-25_velocity/model_5199.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "3020b59cd6868ef8514791cb2be551b03d17f1c22acadac109f5f609f27c9608",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "turn_fast",
+   "mouth": "robot",
+   "run_path": "/root/microduck/runs/smoke_1227i_turn_p1/logs/rsl_rl/turn_fast/2026-12-27_17-51-25_velocity/model_5199.pt",
+   "command_names": "twist,head_pose,body_pose,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "5199"
+  }
+ },
+ "pick_from_walk": {
+  "path": "runs/mouth_v1/pick_from_walk.onnx",
+  "kind": "pick",
+  "command_mode": "phase",
+  "source": "user",
+  "task": "pick_from_walk",
+  "robot": "groundcontact",
+  "period_s": 4.0,
+  "end_phase": 1.0,
+  "status": "experimental",
+  "score": "nav.sim 160/160 (training and infer); mjlab 140/160, 0 falls (limit 152)",
+  "note": "2026-12-27 snapshot; no object is gripped",
+  "md5": "7c09545c65b727e1b1b23b77e3f34e96",
+  "size_bytes": 802798,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "/root/microduck/runs/smoke_1227j_pick_b/logs/rsl_rl/pick_from_walk/2026-12-27_18-24-06_ground_pick/model_6642.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "d87c5327a0235bac2dda2d2e0058053fb2cdf95b75324e09456104419e0c884d",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "pick_from_walk",
+   "mouth": "robot",
+   "run_path": "/root/microduck/runs/smoke_1227j_pick_b/logs/rsl_rl/pick_from_walk/2026-12-27_18-24-06_ground_pick/model_6642.pt",
+   "command_names": "twist,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "6642"
+  }
+ },
+ "grasp_v2": {
+  "path": "runs/mouth_v1/grasp_v2.onnx",
+  "kind": "grasp_v2",
+  "command_mode": "phase",
+  "source": "user",
+  "task": "grasp_v2",
+  "robot": "allcollisions",
+  "period_s": 4.0,
+  "end_phase": 1.0,
+  "status": "experimental",
+  "score": "mjlab seeds 1000-1001: 32/32 held 2 s, 0 falls; no final check; nav.sim 0/3 held, 1 fall",
+  "note": "r0102_grasp_p1",
+  "md5": "01c5f9ca095a417415315b36c2750eb0",
+  "size_bytes": 802730,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "/root/microduck/runs/r0102_grasp_p1/model_1135.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "063755f8497195238651a9bf50715c6ae47e6080b6bef1d510aa9fb7603fd584",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "grasp_v2",
+   "mouth": "policy",
+   "run_path": "/root/microduck/runs/r0102_grasp_p1/model_1135.pt",
+   "command_names": "twist,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "1135"
+  }
+ },
+ "grasp_v3": {
+  "path": "runs/mouth_v1/grasp_v3.onnx",
+  "kind": "grasp_v3",
+  "command_mode": "phase",
+  "source": "user",
+  "task": "grasp_v3",
+  "robot": "allcollisions",
+  "period_s": 4.0,
+  "end_phase": 1.0,
+  "status": "experimental",
+  "score": "no accepted score; export of e_fit",
+  "note": "e_fit model_850; 6 object shapes",
+  "md5": "b0af50b78078b12e0c8f68f715774d80",
+  "size_bytes": 802733,
+  "obs_slots": {
+   "base_ang_vel": [
+    0,
+    3
+   ],
+   "projected_gravity": [
+    3,
+    6
+   ],
+   "joint_pos": [
+    6,
+    21
+   ],
+   "joint_vel": [
+    21,
+    36
+   ],
+   "actions": [
+    36,
+    51
+   ],
+   "twist": [
+    51,
+    54
+   ],
+   "head_pose": [
+    54,
+    58
+   ],
+   "body_pose": [
+    58,
+    64
+   ],
+   "mouth": [
+    64,
+    65
+   ]
+  },
+  "input_name": "obs",
+  "obs_dim": 65,
+  "output_name": "actions",
+  "action_dim": 15,
+  "observation_names": [
+   "base_ang_vel",
+   "projected_gravity",
+   "joint_pos",
+   "joint_vel",
+   "actions",
+   "command",
+   "head_command",
+   "body_command",
+   "mouth_command"
+  ],
+  "command_names": [
+   "twist",
+   "mouth"
+  ],
+  "joint_names": [
+   "left_hip_yaw",
+   "left_hip_roll",
+   "left_hip_pitch",
+   "left_knee",
+   "left_ankle",
+   "neck_pitch",
+   "head_pitch",
+   "head_yaw",
+   "head_roll",
+   "mouth",
+   "right_hip_yaw",
+   "right_hip_roll",
+   "right_hip_pitch",
+   "right_knee",
+   "right_ankle"
+  ],
+  "default_joint_pos": [
+   0.0,
+   -0.087,
+   -0.458,
+   -0.005,
+   0.453,
+   0.349,
+   0.349,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.087,
+   0.458,
+   0.005,
+   -0.453
+  ],
+  "joint_stiffness": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "joint_damping": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": 1.0,
+  "run_path": "/root/microduck/runs/r0101_grasp_v3_e_fit/model_850.pt",
+  "metadata_raw": {
+   "checkpoint_sha256": "c55a58c99141ca0bddc86140eade94dd21dfb97098087e6e5b8f958168e9c5d1",
+   "joint_names": "left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,head_pitch,head_yaw,head_roll,mouth,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle",
+   "export_dirty": "false",
+   "default_joint_pos": "0.000,-0.087,-0.458,-0.005,0.453,0.349,0.349,0.000,0.000,0.000,0.000,0.087,0.458,0.005,-0.453",
+   "observation_names": "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,head_command,body_command,mouth_command",
+   "export_commit": "5cb94acc1",
+   "joint_damping": "0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000",
+   "layout": "mouth-v1",
+   "task_id": "grasp_v3",
+   "mouth": "robot",
+   "run_path": "/root/microduck/runs/r0101_grasp_v3_e_fit/model_850.pt",
+   "command_names": "twist,mouth",
+   "joint_stiffness": "1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000",
+   "action_scale": "1.0",
+   "checkpoint": "850"
   }
  }
 }

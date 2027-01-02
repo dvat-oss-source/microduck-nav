@@ -1,0 +1,42 @@
+{
+  "label": "c10-carry-warm-squat-r1",
+  "deadline_s": 9000,
+  "plastic_gears": false,
+  "preflight": false,
+  "slots": [
+    {
+      "gpu": 0,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "carry_walk",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": {
+            "file": "carry_walk__walkinit__model_9999.pt"
+          },
+          "extra_args": []
+        }
+      ]
+    },
+    {
+      "gpu": 1,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "deep_squat",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": {
+            "file": "deep_squat__c04__model_999.pt"
+          },
+          "extra_args": []
+        }
+      ]
+    }
+  ]
+}

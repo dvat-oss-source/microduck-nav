@@ -28,7 +28,7 @@ def microduck_root() -> Path:
     return Path(env).expanduser().resolve() if env else NAV_ROOT.parent
 
 
-# 61D actor obs shared by the whole policy family (AGENTS.md invariant).
+# 61D actor obs of the legacy (pre-mouth) policy family.
 OBS_SLOTS = {
     "base_ang_vel": [0, 3],        # imu_ang_vel gyro sensor (body frame)
     "projected_gravity": [3, 6],   # R(trunk_base xquat)^T @ (0,0,-1)
@@ -38,6 +38,21 @@ OBS_SLOTS = {
     "twist": [48, 51],             # command: vx, vy, wz | posture flag | phase cos/sin
     "head_pose": [51, 55],         # neck_pitch, head_pitch, head_yaw, head_roll deltas (0 in nav)
     "body_pose": [55, 61],         # x, y, z, roll, pitch, yaw (0 in nav)
+}
+
+# Policy layouts Sim implements. "legacy": 61 -> 14 (OBS_SLOTS), no ONNX metadata "layout".
+# "mouth-v1": 65 -> 15, microduck_rl/src/mjlab_microduck/layout.py (values asserted equal in
+# tests/test_sim_mouth.py): the jaw at index 9 of every joint block, the mouth command last.
+MOUTH_LAYOUT = "mouth-v1"
+MOUTH_JOINT_NAMES = (
+    "left_hip_yaw", "left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle",
+    "neck_pitch", "head_pitch", "head_yaw", "head_roll", "mouth",
+    "right_hip_yaw", "right_hip_roll", "right_hip_pitch", "right_knee", "right_ankle",
+)
+OBS_SLOTS_MOUTH = {
+    "base_ang_vel": [0, 3], "projected_gravity": [3, 6], "joint_pos": [6, 21], "joint_vel": [21, 36],
+    "actions": [36, 51], "twist": [51, 54], "head_pose": [54, 58], "body_pose": [58, 64],
+    "mouth": [64, 65],
 }
 
 # command_mode: how Sim.step(command) fills the 13D command block.
@@ -80,6 +95,10 @@ REGISTRY: dict[str, dict] = {
     "atlantis_velstand_rough_wip": dict(
         path="runs/atlantis_wip/velstand_rough_ws/2026-11-07_17-04-10_atlantis4_velstand_rough_ws_3000.onnx",
         kind="walk", command_mode="twist", source="user", note="WIP iter 3000 (superseded by velstand_rough)"),
+    "roulade_user": dict(path=f"{AF}/roulade_flat_10749.onnx", kind="roulade",
+                         command_mode="zero", source="user", duration_s=2.0),
+    "pick_user_20k": dict(path=f"{AF}/groundpick_flat_20000run.onnx", kind="pick",
+                          command_mode="phase", source="user", period_s=4.0, end_phase=0.7, duration_s=2.8),
     # --- runs/atlantis_final (copied 2026-11-09) ---
     "velstand_flat": dict(path=f"{AF}/velstand_flat_ws_2999.onnx", kind="walk", command_mode="twist",
                           source="user", note="final, iter 2999"),
@@ -96,11 +115,78 @@ REGISTRY: dict[str, dict] = {
                                source="user", status="rejected",
                                note="DEGENERATE: collapsed to standing still (track_linear_velocity 0.018 at "
                                "iter 4250, stalls on every terrain cell). Do not use."),
+    # --- mouth-v1 skills (65 -> 15) that passed mjlab and nav.sim on seeds 2000-2009 ---
+    "kick_from_walk": dict(path="runs/mouth_v1/kick_from_walk_c03.onnx", kind="kick_right", command_mode="zero",
+                           source="user", task="kick_from_walk", robot="groundcontact", duration_s=3.0,
+                           needs_ball=True, status="verified",
+                           score="final seeds 4000-4009: mjlab 159/160, nav.sim 160/160",
+                           note="c03 model_1998"),
+    "deep_squat": dict(path="runs/mouth_v1/deep_squat_c10.onnx", kind="deep_squat", command_mode="phase",
+                       source="user", task="deep_squat", robot="groundcontact", period_s=4.0, end_phase=1.0,
+                       status="verified", score="final seeds 4000-4009: mjlab 158/160, nav.sim 160/160",
+                       note="c10 model_1998"),
+    "carry_walk": dict(path="runs/mouth_v1/carry_walk_pc_10998.onnx", kind="walk", command_mode="twist",
+                       source="user", task="carry_walk", robot="walk", head_pose=[0.0, -0.2, 0.0, 0.0],
+                       status="verified", score="final seeds 4000-4009: mjlab 476/480, nav.sim 480/480",
+                       note="PC model_10998. Simulated 10–40 g loads at 0.15 m/s. No free-object grip test."),
+    # --- later mouth-v1 skills. To change one: replace the file, set status/score, run --write. ---
+    # "verified": passed a final check. "experimental": did not, or only a development screen.
+    "bow_deep": dict(path="runs/mouth_v1/bow_deep.onnx", kind="bow_deep", command_mode="phase", source="user",
+                     task="bow_deep", robot="groundcontact", period_s=4.0, end_phase=1.0, status="verified",
+                     score="final seeds 4000-4009: mjlab 157/160, nav.sim 160/160", note="model_4943"),
+    "dance_steps": dict(path="runs/mouth_v1/dance_steps.onnx", kind="dance_steps", command_mode="phase",
+                        source="user", task="dance_steps", robot="groundcontact", period_s=1.2, end_phase=1.0,
+                        status="experimental",
+                        score="development seeds 1000-1009: mjlab 153/160, nav.sim training 160/160, 0 falls; "
+                              "no final check", note="s1_10"),
+    "lie_down": dict(path="runs/mouth_v1/lie_down.onnx", kind="lie_down", command_mode="phase", source="user",
+                     task="lie_down", robot="allcollisions", period_s=12.0, end_phase=1.0, status="experimental",
+                     score="seeds 1000-1009: mjlab 125/160, nav.sim 33/160 (infer), 2/160 (training)",
+                     note="model_4092"),
+    "turn_fast": dict(path="runs/mouth_v1/turn_fast.onnx", kind="walk", command_mode="twist", source="user",
+                      task="turn_fast", robot="walk", status="experimental",
+                      score="nav.sim 160/160 (training and infer), 0 falls; mjlab 95/160, 1 fall (drift)",
+                      note="2026-12-27 snapshot"),
+    "pick_from_walk": dict(path="runs/mouth_v1/pick_from_walk.onnx", kind="pick", command_mode="phase",
+                           source="user", task="pick_from_walk", robot="groundcontact", period_s=4.0,
+                           end_phase=1.0, status="experimental",
+                           score="nav.sim 160/160 (training and infer); mjlab 140/160, 0 falls (limit 152)",
+                           note="2026-12-27 snapshot; no object is gripped"),
+    "grasp_v2": dict(path="runs/mouth_v1/grasp_v2.onnx", kind="grasp_v2", command_mode="phase", source="user",
+                     task="grasp_v2", robot="allcollisions", period_s=4.0, end_phase=1.0, status="experimental",
+                     score="mjlab seeds 1000-1001: 32/32 held 2 s, 0 falls; no final check; nav.sim 0/3 held, 1 fall", note="r0102_grasp_p1"),
+    "grasp_v3": dict(path="runs/mouth_v1/grasp_v3.onnx", kind="grasp_v3", command_mode="phase", source="user",
+                     task="grasp_v3", robot="allcollisions", period_s=4.0, end_phase=1.0, status="experimental",
+                     score="no accepted score; export of e_fit", note="e_fit model_850; 6 object shapes"),
 }
 
 
 class PolicyLockError(RuntimeError):
     pass
+
+
+def check_layout(key: str, obs_dim, action_dim, metadata: dict | None) -> str:
+    """"legacy" or "mouth-v1"; raises PolicyLockError for any other shape or layout name."""
+    meta = metadata or {}
+    name = meta.get("layout")
+    if (obs_dim, action_dim) == (61, 14):
+        if name:
+            raise PolicyLockError(f"{key}: 61/14 network tagged with layout {name!r}; "
+                                  "Sim runs 61/14 only as the untagged legacy layout")
+        return "legacy"
+    if (obs_dim, action_dim) != (65, 15):
+        raise PolicyLockError(f"{key}: obs_dim {obs_dim} / action_dim {action_dim} is not a layout Sim "
+                              f"implements (61/14, or 65/15 with layout {MOUTH_LAYOUT!r})")
+    if name != MOUTH_LAYOUT:
+        raise PolicyLockError(f"{key}: 65/15 network with metadata layout {name!r}; "
+                              f"Sim implements only {MOUTH_LAYOUT!r}")
+    owner = meta.get("mouth") or "robot"
+    if owner not in ("robot", "policy"):
+        raise PolicyLockError(f"{key}: metadata mouth={owner!r} (robot or policy)")
+    joints = meta.get("joint_names")
+    if joints and tuple(joints.split(",")) != MOUTH_JOINT_NAMES:
+        raise PolicyLockError(f"{key}: metadata joint_names differ from the {MOUTH_LAYOUT} joint order")
+    return MOUTH_LAYOUT
 
 
 def md5_file(path: str | Path) -> str:
@@ -150,10 +236,14 @@ def build_lock() -> dict:
         entry = dict(spec)
         entry["md5"] = md5_file(p)
         entry["size_bytes"] = p.stat().st_size
-        entry["obs_slots"] = OBS_SLOTS if info["obs_dim"] == 61 else None
+        try:
+            layout = check_layout(key, info["obs_dim"], info["action_dim"], info["metadata_raw"])
+        except PolicyLockError as e:
+            layout, warning = None, f"Sim cannot run this policy: {e}"
+        entry["obs_slots"] = {"legacy": OBS_SLOTS, MOUTH_LAYOUT: OBS_SLOTS_MOUTH}.get(layout)
         entry.update({k: v for k, v in info.items()})
-        if info["obs_dim"] != 61:
-            entry["warning"] = f"obs_dim {info['obs_dim']} != 61: Sim cannot run this policy"
+        if layout is None:
+            entry["warning"] = warning
         lock[key] = entry
     return lock
 
@@ -193,9 +283,7 @@ def verified_entry(key: str, lock_path: str | Path = DEFAULT_LOCK_PATH, lock: di
     if got != entry["md5"]:
         raise PolicyLockError(f"{key}: md5 mismatch for {p}: lock {entry['md5']} file {got}. "
                               "Refusing to run. Re-lock deliberately with `python -m nav.policies --write`.")
-    if entry.get("obs_dim") != 61 or entry.get("action_dim") != 14:
-        raise PolicyLockError(f"{key}: obs_dim {entry.get('obs_dim')} / action_dim {entry.get('action_dim')} "
-                              "not the 61/14 layout Sim implements")
+    check_layout(key, entry.get("obs_dim"), entry.get("action_dim"), entry.get("metadata_raw"))
     return entry
 
 

@@ -1,0 +1,366 @@
+{
+  "bow_deep": {
+    "report": "runs/repair_1227b_bow_deep/final/mjlab.json",
+    "onnx_sha256": "de3c452b5ae42bcede9670d1723dcc64780a23833d5a4c758c5299885eb8a714",
+    "seeds": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009
+    ],
+    "acceptance": {
+      "passes": 147,
+      "trials": 160,
+      "wilson95": [
+        0.8659596257291238,
+        0.9519041855122281
+      ],
+      "lost": 1,
+      "max_lost": 0,
+      "min_passes": 152,
+      "trials_required": 160,
+      "mean_limits": {
+        "standing_cycle_end_fraction": {
+          "value": 0.990625,
+          "op": ">=",
+          "limit": 0.95,
+          "unit": "fraction",
+          "passed": true
+        }
+      },
+      "pass": false
+    }
+  },
+  "turn_fast": {
+    "report": "runs/repair_1227c_turn_fast/eval/mjlab.json",
+    "onnx_sha256": "0c4c7a8692515e7ab57de4f46a00b8a73edeffa401fa8311674d39cf17b0bcf9",
+    "seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009
+    ],
+    "acceptance": {
+      "passes": 63,
+      "trials": 160,
+      "wilson95": [
+        0.32138750648750997,
+        0.4710948100631918
+      ],
+      "lost": 0,
+      "max_lost": 2,
+      "min_passes": 152,
+      "trials_required": 160,
+      "mean_limits": {
+        "net_yaw_ratio": {
+          "value": {
+            "+1.57": 1.023379759863019,
+            "-1.57": 1.0115268714725971,
+            "+2.5": 1.0109498791396618,
+            "-2.5": 1.000803677737713
+          },
+          "op": "in",
+          "limit": [
+            0.9,
+            1.1
+          ],
+          "unit": "ratio",
+          "passed": true
+        },
+        "net_yaw_ratio_reversal": {
+          "value": {
+            "+2.5 before reversal": 0.9550018195062876,
+            "-2.5 reversal": 0.9842469003051519
+          },
+          "op": "in",
+          "limit": [
+            0.85,
+            1.1
+          ],
+          "unit": "ratio",
+          "passed": true
+        },
+        "drift_per_90_m": {
+          "value": {
+            "+1.57": 0.017198044056476645,
+            "-1.57": 0.024647132986865473,
+            "+2.5": 0.020516891351144297,
+            "-2.5": 0.023422890698566335,
+            "+2.5 before reversal": 0.02586840514704818,
+            "-2.5 reversal": 0.023180942587714526
+          },
+          "op": "<=",
+          "limit": 0.02,
+          "unit": "m",
+          "passed": false
+        },
+        "time_to_90_s_median_at_1.57": {
+          "value": {
+            "+1.57": 1.0,
+            "-1.57": 1.04
+          },
+          "op": "<=",
+          "limit": 1.25,
+          "unit": "s",
+          "passed": true
+        },
+        "time_to_90_s_median_at_2.5": {
+          "value": {
+            "+2.5": 0.7000000000000001,
+            "-2.5": 0.72,
+            "+2.5 before reversal": 0.72,
+            "-2.5 reversal": 0.72
+          },
+          "op": "<=",
+          "limit": 0.85,
+          "unit": "s",
+          "passed": true
+        },
+        "reverse_frame_fraction": {
+          "value": {
+            "+1.57": 0.00978125,
+            "-1.57": 0.01353125,
+            "+2.5": 0.0118125,
+            "-2.5": 0.01528125,
+            "+2.5 before reversal": 0.040916666666666664,
+            "-2.5 reversal": 0.02195
+          },
+          "op": "<=",
+          "limit": 0.15,
+          "unit": "fraction",
+          "passed": true
+        },
+        "snapback_runs": {
+          "value": 0,
+          "op": "<=",
+          "limit": 0,
+          "unit": "runs",
+          "passed": true
+        }
+      },
+      "pass": false
+    }
+  },
+  "dance_steps": {
+    "report": "runs/repair_1227d_dance_steps/eval_4600/mjlab.json",
+    "onnx_sha256": "832340b315bc1b065f1a8da0f41726c485e7457c38ad646479f873e7db69586b",
+    "seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009
+    ],
+    "acceptance": {
+      "passes": 145,
+      "trials": 160,
+      "wilson95": [
+        0.8510879728551062,
+        0.9423619932745637
+      ],
+      "lost": 0,
+      "max_lost": 1,
+      "min_passes": 152,
+      "trials_required": 160,
+      "mean_limits": {},
+      "pass": false
+    }
+  },
+  "pick_from_walk": {
+    "report": "runs/repair_1227e_pick_from_walk/eval/mjlab.json",
+    "onnx_sha256": "ac0cf8a1ac0a9577fa1dc5be68ef2e946b9925a42f9a7cd7cc65504c567b5c1a",
+    "seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009
+    ],
+    "acceptance": {
+      "passes": 136,
+      "trials": 160,
+      "wilson95": [
+        0.7865061192684257,
+        0.8970815438586743
+      ],
+      "lost": 0,
+      "max_lost": 0,
+      "min_passes": 152,
+      "trials_required": 160,
+      "mean_limits": {
+        "head_contact_trial_fraction": {
+          "value": 0.03125,
+          "op": "<=",
+          "limit": 0.05,
+          "unit": "fraction",
+          "passed": true
+        },
+        "time_vs_stop_then_pick_s": {
+          "value": -0.7200000000000002,
+          "op": "<=",
+          "limit": -0.1,
+          "unit": "s",
+          "passed": true
+        }
+      },
+      "pass": false
+    }
+  },
+  "lie_down": {
+    "report": "runs/smoke_1227g_lie_p2/eval/mjlab.json",
+    "onnx_sha256": "529eb05532370c381739064c31fa2ad74b547303050801bd45e135de8136711b",
+    "seeds": [
+      1000,
+      1001
+    ],
+    "acceptance": {
+      "passes": 0,
+      "trials": 32,
+      "wilson95": [
+        0.0,
+        0.10717919976468034
+      ],
+      "lost": 32,
+      "max_lost": 1,
+      "min_passes": 152,
+      "trials_required": 160,
+      "mean_limits": {
+        "standing_cycle_end_fraction": {
+          "value": 0.0,
+          "op": ">=",
+          "limit": 0.95,
+          "unit": "fraction",
+          "passed": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "multi_skill_distilled": {
+    "checkpoint": {
+      "path": "/root/microduck/distill/repair_1227_multi_skill_distilled/student.pt",
+      "sha256": "36686ac5759ed37936fb86c80099706c724f2572e3ec428e073f377e1da991b7"
+    },
+    "skill_order": [
+      "walk",
+      "kick_from_walk",
+      "deep_squat"
+    ],
+    "seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009
+    ],
+    "pass": true,
+    "final_seeds": false
+  },
+  "scripted_sphere_probe": {
+    "object": 0,
+    "spec": [
+      "sphere",
+      0.011,
+      0.02
+    ],
+    "selection": {
+      "candidates": 32,
+      "offsets_each": 32,
+      "best_rate": 0.938,
+      "median_rate": 0.719
+    },
+    "params": {
+      "neck": -0.155,
+      "head": -0.687,
+      "hip": -0.409,
+      "knee": 0.456,
+      "ankle": -0.447,
+      "phib": 0.332,
+      "jaw": 0.445,
+      "dx": -0.024,
+      "dy": 0.002,
+      "lag": 0.17
+    },
+    "place_mm": [
+      125.4,
+      9.1
+    ],
+    "exact_position": {
+      "valid": 882,
+      "of": 1024,
+      "rate": 0.861,
+      "fell": 9,
+      "hold_s_median_of_valid": 4.86,
+      "rise_mm_median_of_valid": 197.297,
+      "rise_mm_min_of_valid": 173.1,
+      "depth_mm_median_of_valid": 0.613
+    },
+    "offset_3mm_random_yaw": {
+      "valid": 894,
+      "of": 1024,
+      "rate": 0.873,
+      "fell": 7,
+      "hold_s_median_of_valid": 4.86,
+      "rise_mm_median_of_valid": 197.229,
+      "rise_mm_min_of_valid": 192.1,
+      "depth_mm_median_of_valid": 0.614
+    },
+    "offset_6mm_random_yaw": {
+      "valid": 845,
+      "of": 1024,
+      "rate": 0.825,
+      "fell": 8,
+      "hold_s_median_of_valid": 4.84,
+      "rise_mm_median_of_valid": 197.049,
+      "rise_mm_min_of_valid": 138.1,
+      "depth_mm_median_of_valid": 0.618
+    },
+    "randomized_dynamics_offset_0mm": {
+      "valid": 2,
+      "of": 1024,
+      "rate": 0.002,
+      "fell": 29,
+      "hold_s_median_of_valid": 2.46,
+      "rise_mm_median_of_valid": 199.007,
+      "rise_mm_min_of_valid": 199.0,
+      "depth_mm_median_of_valid": 0.591
+    },
+    "randomized_dynamics_offset_3mm": {
+      "valid": 1,
+      "of": 1024,
+      "rate": 0.001,
+      "fell": 29,
+      "hold_s_median_of_valid": 4.16,
+      "rise_mm_median_of_valid": 194.094,
+      "rise_mm_min_of_valid": 194.1,
+      "depth_mm_median_of_valid": 1.432
+    }
+  }
+}

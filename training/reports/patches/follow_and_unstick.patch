@@ -1,0 +1,90 @@
+--- s5/orig/behaviors.py	2026-12-26 15:58:23
++++ nav/actions/behaviors.py	2026-12-26 16:25:47
+@@ -21,7 +21,7 @@
+ import numpy as np
+ 
+ from . import commands as C
+-from .base import FAILURE, RUNNING, SUCCESS, Behavior, Ctx, world_to_trunk, wrap
++from .base import CONTROL_DT, FAILURE, RUNNING, SUCCESS, Behavior, Ctx, world_to_trunk, wrap
+ from .commands import Partial
+ 
+ HEAD_HEIGHT = 0.20          # m, mouth_tip height at HOME (measured 0.209)
+@@ -200,13 +200,24 @@
+ 
+ 
+ class FollowTarget(Behavior):
+-    """Keep `distance` m behind a (possibly moving) object, facing it. Runs until `duration`."""
++    """Keep `distance` m behind a (possibly moving) object, facing it. Runs until `duration`.
++
++    Forward speed is PI on the range error. The integral term holds the command that a moving target needs:
++    with P alone the robot stayed about 13 cm too far behind a target at 0.05 m/s (0.8 * 0.13 = 0.10 command,
++    which velstand walks at about 0.05 m/s)."""
+     name = "follow_target"
+     channels = frozenset({"twist"})
++    KI = 0.3                    # 1/s^2
++    I_MAX = 0.12                # m/s, limit of the integral term
++    I_ZONE = 0.2                # m, integrate only near the set distance (no wind-up during the run-up)
+ 
+     def __init__(self, target, distance=0.35, duration=10.0):
+         self.target, self.distance, self.duration = target, float(distance), float(duration)
+ 
++    def start(self, ctx):
++        super().start(ctx)
++        self.integral = 0.0
++
+     def tick(self, ctx):
+         if self.elapsed(ctx) >= self.duration:
+             return Partial(twist=_zero_twist()), SUCCESS
+@@ -215,25 +226,50 @@
+         bx, by = world_to_trunk(p, c)
+         bearing = math.atan2(by, bx)
+         rng = math.hypot(bx, by)
+-        vx = float(np.clip(0.8 * (rng - self.distance), VX_MIN, VX_MAX)) if abs(bearing) < 0.8 else 0.0
++        err = rng - self.distance
++        vx = 0.0
++        if abs(bearing) < 0.8:
++            if abs(err) < self.I_ZONE:
++                self.integral = float(np.clip(self.integral + self.KI * err * CONTROL_DT, -self.I_MAX, self.I_MAX))
++            vx = float(np.clip(0.8 * err + self.integral, VX_MIN, VX_MAX))
+         wz = float(np.clip(2.0 * bearing, -WZ_MAX, WZ_MAX))
+         return Partial(twist=np.array([vx, 0.0, wz], np.float32)), RUNNING
+ 
+ 
+ class Unstick(Behavior):
+-    """Back off and turn away: the generic 'I am stuck' escape."""
++    """Back off and turn away: the generic 'I am stuck' escape.
++
++    velstand sometimes does not start its gait on a backward command (from the exact reset pose it stood with
++    frozen joints for 6 s).  If the trunk has moved less than STALL_M after STALL_S of the back-off, the action
++    commands zero twist for PAUSE_S and starts the back-off again.  The turn is relative to the heading at the start
++    of the action, so the heading drift of the back-off and of the restarts does not add to it."""
+     name = "unstick"
+     channels = frozenset({"twist"})
++    STALL_S, STALL_M, PAUSE_S, MAX_RESTARTS = 1.0, 0.01, 0.5, 2
+ 
+     def __init__(self, back=0.12, turn=math.radians(60)):
++        self.turn = float(turn)
+         self.seq = [BackUp(back), TurnInPlace(angle=turn)]
+ 
+     def start(self, ctx):
+         super().start(ctx)
+         self.i = 0
++        self.seq[1] = TurnInPlace(heading=wrap(float(ctx.pose[2]) + self.turn))
++        self.restarts, self.pause_until = 0, None
+         self.seq[0].start(ctx)
+ 
+     def tick(self, ctx):
++        if self.pause_until is not None:
++            if ctx.t < self.pause_until:
++                return Partial(twist=_zero_twist()), RUNNING
++            self.pause_until = None
++            self.seq[0].start(ctx)
++        back = self.seq[0]
++        if (self.i == 0 and self.restarts < self.MAX_RESTARTS and back.elapsed(ctx) >= self.STALL_S
++                and float(np.linalg.norm(ctx.pose[:2] - back.p0)) < self.STALL_M):
++            self.restarts += 1
++            self.pause_until = ctx.t + self.PAUSE_S
++            return Partial(twist=_zero_twist()), RUNNING
+         part, st = self.seq[self.i].tick(ctx)
+         if st == FAILURE:
+             return part, self.fail(self.seq[self.i].reason)

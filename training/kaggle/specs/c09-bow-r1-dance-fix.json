@@ -1,0 +1,40 @@
+{
+  "label": "c09-bow-r1-dance-fix",
+  "deadline_s": 9000,
+  "plastic_gears": false,
+  "preflight": false,
+  "slots": [
+    {
+      "gpu": 0,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "bow_deep",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": {
+            "file": "bow_deep__c05__model_999.pt"
+          },
+          "extra_args": []
+        }
+      ]
+    },
+    {
+      "gpu": 1,
+      "steps": [
+        {
+          "kind": "train",
+          "task": "dance_steps",
+          "num_envs": 4096,
+          "max_iterations": 1000,
+          "save_interval": 50,
+          "seed": 1,
+          "resume": null,
+          "extra_args": []
+        }
+      ]
+    }
+  ]
+}

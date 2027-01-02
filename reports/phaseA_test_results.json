@@ -1,0 +1,95 @@
+{
+ "parity": {
+  "scene.xml:walk": {
+   "steps": 500,
+   "max_obs_diff_synced": 0.0,
+   "max_obs_diff_free": 0.0,
+   "final_qpos_diff": 0.0
+  },
+  "scene_apartment.xml:walk": {
+   "steps": 500,
+   "max_obs_diff_synced": 0.0,
+   "max_obs_diff_free": 0.0,
+   "final_qpos_diff": 0.0
+  },
+  "scene.xml:pick": {
+   "steps": 139,
+   "max_obs_diff_synced": 2.220446049250313e-15,
+   "max_obs_diff_free": 2.220446049250313e-15,
+   "final_qpos_diff": 0.0
+  },
+  "scene.xml:sitstand": {
+   "steps": 500,
+   "max_obs_diff_synced": 0.0,
+   "max_obs_diff_free": 0.0,
+   "final_qpos_diff": 0.0
+  },
+  "scene.xml:velstand_rough": {
+   "steps": 500,
+   "max_obs_diff_synced": 0.0,
+   "max_obs_diff_free": 0.0,
+   "final_qpos_diff": 0.0
+  }
+ },
+ "determinism": {
+  "flat": {
+   "max_diff_reset": 0.0,
+   "max_diff_new_instance": 0.0
+  },
+  "apartment": {
+   "max_diff_reset": 0.0,
+   "max_diff_new_instance": 0.0
+  }
+ },
+ "handoff": {
+  "walk->stand": {
+   "settle_time_s": 0.3999999999999917
+  }
+ },
+ "smoke": {
+  "flat_0.2_10s": {
+   "fell": false,
+   "forward_m": 0.009705756572398498
+  },
+  "flat_0.2_10s_kick0.5": {
+   "fell": false,
+   "forward_m": 0.6592913968671682
+  },
+  "flat_0.4_10s": {
+   "fell": false,
+   "forward_m": 1.5354886347401313
+  },
+  "apartment_default_spawn_0.3_5s": [
+   {
+    "seed": 0,
+    "fell": false,
+    "forward_m": 0.48816782007150966,
+    "start": [
+     2.0,
+     0.0,
+     -2.8841484100105235
+    ]
+   },
+   {
+    "seed": 1,
+    "fell": false,
+    "forward_m": 0.4747057810761346,
+    "start": [
+     2.0,
+     0.0,
+     -2.2358110930610913
+    ]
+   },
+   {
+    "seed": 2,
+    "fell": false,
+    "forward_m": 0.46475599722050387,
+    "start": [
+     2.0,
+     0.0,
+     1.9743385564396059
+    ]
+   }
+  ]
+ }
+}

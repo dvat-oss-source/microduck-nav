@@ -1,0 +1,43 @@
+--- nav/actions/behaviors.py	2026-12-26 17:09:03
++++ with_unstick.py	2026-12-26 17:17:28
+@@ -237,19 +237,39 @@
+ 
+ 
+ class Unstick(Behavior):
+-    """Back off and turn away: the generic 'I am stuck' escape."""
++    """Back off and turn away: the generic 'I am stuck' escape.
++
++    velstand sometimes does not start its gait on a backward command (from the exact reset pose it stood with
++    frozen joints for 6 s).  If the trunk has moved less than STALL_M after STALL_S of the back-off, the action
++    commands zero twist for PAUSE_S and starts the back-off again.  The turn is relative to the heading at the start
++    of the action, so the heading drift of the back-off and of the restarts does not add to it."""
+     name = "unstick"
+     channels = frozenset({"twist"})
++    STALL_S, STALL_M, PAUSE_S, MAX_RESTARTS = 1.0, 0.01, 0.5, 2
+ 
+     def __init__(self, back=0.12, turn=math.radians(60)):
++        self.turn = float(turn)
+         self.seq = [BackUp(back), TurnInPlace(angle=turn)]
+ 
+     def start(self, ctx):
+         super().start(ctx)
+         self.i = 0
++        self.seq[1] = TurnInPlace(heading=wrap(float(ctx.pose[2]) + self.turn))
++        self.restarts, self.pause_until = 0, None
+         self.seq[0].start(ctx)
+ 
+     def tick(self, ctx):
++        if self.pause_until is not None:
++            if ctx.t < self.pause_until:
++                return Partial(twist=_zero_twist()), RUNNING
++            self.pause_until = None
++            self.seq[0].start(ctx)
++        back = self.seq[0]
++        if (self.i == 0 and self.restarts < self.MAX_RESTARTS and back.elapsed(ctx) >= self.STALL_S
++                and float(np.linalg.norm(ctx.pose[:2] - back.p0)) < self.STALL_M):
++            self.restarts += 1
++            self.pause_until = ctx.t + self.PAUSE_S
++            return Partial(twist=_zero_twist()), RUNNING
+         part, st = self.seq[self.i].tick(ctx)
+         if st == FAILURE:
+             return part, self.fail(self.seq[self.i].reason)

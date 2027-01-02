@@ -1,0 +1,721 @@
+{
+  "checkpoint": {
+    "sha256": "36686ac5759ed37936fb86c80099706c724f2572e3ec428e073f377e1da991b7"
+  },
+  "skill_order": [
+    "walk",
+    "kick_from_walk",
+    "deep_squat"
+  ],
+  "seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009
+  ],
+  "trials_per_seed": 16,
+  "trials": 160,
+  "trials_required": 160,
+  "final_seeds": true,
+  "sims": [
+    "mjlab",
+    "navsim"
+  ],
+  "dynamics": [
+    "training",
+    "infer"
+  ],
+  "onnx": {
+    "student": {
+      "walk": {
+        "sha256": "5ebb50efccd214e64a9ec9c7030ce395b282d473150cb072dba65266392f5620"
+      },
+      "kick_from_walk": {
+        "sha256": "faba1ff4e69f61b353284585cf4c9351e3034fa8efdb1b21d4fc5592e820383b"
+      },
+      "deep_squat": {
+        "sha256": "e492aac7606855b96e608183830f8f859f0a7bd38f03dd35c2e35e982b64d829"
+      }
+    },
+    "teacher": {
+      "walk": {
+        "sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c"
+      },
+      "kick_from_walk": {
+        "sha256": "b94517e800858d750d13673e29feaa1e733716187d3ac294856dd9cd6ee7e712"
+      },
+      "deep_squat": {
+        "sha256": "e6b20c16d67794da714fc039ad9b6d90f2aef061e859935f9191fde9670257d6"
+      }
+    }
+  },
+  "code_sha256": {
+    "training/distill.py": "692abf20207ce9a051deffec0c88fcda4901a47a2f0241111ac19448a9fd52af",
+    "tools/distill_accept.py": "e8992f3cca86c2715b498f9e5a6b482bd09478fe8cff0250fdd6aa6e017f1ae0",
+    "training/evaluate.py": "709f2dcb554c12e60b8c53f3a99b8eaf6d1022ab47d360967234a6f4ad7ce880",
+    "training/marks.py": "314279d4f12920d89c7f9655a952982a7ee2f24514ca7f2a682214e29b99c002",
+    "tools/nav_accept.py": "b866ec1f0aaafb034ce052da6edede7749c3668f727deafa0e6bcf013d754c4e",
+    "nav/sim.py": "647d1c7df7e493efee259e141128fcd84d4c5a71198c1e348330b351684b13cb"
+  },
+  "mjlab_change_imu_lag_max": 1,
+  "walk_test": {
+    "status": "proposed limit, not approved",
+    "commands": [
+      [
+        0.35,
+        0.0,
+        0.0
+      ],
+      [
+        0.45,
+        0.0,
+        0.0
+      ],
+      [
+        0.3,
+        0.2,
+        0.0
+      ],
+      [
+        0.3,
+        -0.2,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.5
+      ],
+      [
+        0.0,
+        0.0,
+        -1.5
+      ],
+      [
+        0.35,
+        0.0,
+        0.5
+      ],
+      [
+        0.35,
+        0.0,
+        -0.5
+      ]
+    ],
+    "seconds": 8.0,
+    "skipped_s": 1.0,
+    "margin": {
+      "velocity_error_m_s": 0.05,
+      "yaw_error_rad_s": 0.17
+    }
+  },
+  "skills": {
+    "walk": {
+      "mjlab": {
+        "teacher": {
+          "passes": 145,
+          "trials": 160,
+          "wilson95": [
+            0.8510879728551062,
+            0.9423619932745637
+          ],
+          "lost": 15,
+          "failed_mean_limits": [],
+          "mean_velocity_error_m_s": 0.2529939109424375,
+          "mean_yaw_error_rad_s": 0.5466238781341217
+        },
+        "student": {
+          "passes": 136,
+          "trials": 160,
+          "wilson95": [
+            0.7865061192684257,
+            0.8970815438586743
+          ],
+          "lost": 20,
+          "failed_mean_limits": [],
+          "mean_velocity_error_m_s": 0.25438766106963157,
+          "mean_yaw_error_rad_s": 0.5557068984955549
+        },
+        "ratio_to_teacher": 0.9379310344827586,
+        "min_passes": 138,
+        "max_lost": 17,
+        "criteria": {
+          "successes": false,
+          "lost": false,
+          "mean_limits": true
+        },
+        "criteria_met": false,
+        "pass": false
+      },
+      "navsim_training": {
+        "teacher": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "mean_velocity_error_m_s": 0.22071422120492884,
+          "mean_yaw_error_rad_s": 0.3668477607183104
+        },
+        "student": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "mean_velocity_error_m_s": 0.2220821474017367,
+          "mean_yaw_error_rad_s": 0.3650778492294517
+        },
+        "ratio_to_teacher": 1.0,
+        "min_passes": 152,
+        "max_lost": 2,
+        "criteria": {
+          "successes": true,
+          "lost": true,
+          "mean_limits": true
+        },
+        "criteria_met": true,
+        "pass": true
+      },
+      "navsim_infer": {
+        "teacher": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "mean_velocity_error_m_s": 0.21722341735104553,
+          "mean_yaw_error_rad_s": 0.41191216706454836
+        },
+        "student": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "mean_velocity_error_m_s": 0.21856537460873393,
+          "mean_yaw_error_rad_s": 0.4024400015020838
+        },
+        "ratio_to_teacher": 1.0,
+        "min_passes": 152,
+        "max_lost": 2,
+        "criteria": {
+          "successes": true,
+          "lost": true,
+          "mean_limits": true
+        },
+        "criteria_met": true,
+        "pass": true
+      }
+    },
+    "kick_from_walk": {
+      "mjlab": {
+        "teacher": {
+          "passes": 157,
+          "trials": 160,
+          "wilson95": [
+            0.9463298875032913,
+            0.9936031492964714
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "b94517e800858d750d13673e29feaa1e733716187d3ac294856dd9cd6ee7e712"
+        },
+        "student": {
+          "passes": 153,
+          "trials": 160,
+          "wilson95": [
+            0.9124569580111666,
+            0.978648388565232
+          ],
+          "lost": 2,
+          "failed_mean_limits": [],
+          "onnx_sha256": "faba1ff4e69f61b353284585cf4c9351e3034fa8efdb1b21d4fc5592e820383b"
+        },
+        "ratio_to_teacher": 0.9745222929936306,
+        "min_passes": 150,
+        "max_lost": 2,
+        "criteria": {
+          "successes": true,
+          "lost": true,
+          "mean_limits": true
+        },
+        "criteria_met": true,
+        "pass": true,
+        "same_start_states": true
+      },
+      "navsim_training": {
+        "teacher": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "b94517e800858d750d13673e29feaa1e733716187d3ac294856dd9cd6ee7e712",
+          "walker_sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c"
+        },
+        "student": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "faba1ff4e69f61b353284585cf4c9351e3034fa8efdb1b21d4fc5592e820383b",
+          "walker_sha256": "5ebb50efccd214e64a9ec9c7030ce395b282d473150cb072dba65266392f5620"
+        },
+        "ratio_to_teacher": 1.0,
+        "min_passes": 152,
+        "max_lost": 2,
+        "criteria": {
+          "successes": true,
+          "lost": true,
+          "mean_limits": true
+        },
+        "criteria_met": true,
+        "pass": true
+      },
+      "navsim_infer": {
+        "teacher": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "b94517e800858d750d13673e29feaa1e733716187d3ac294856dd9cd6ee7e712",
+          "walker_sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c"
+        },
+        "student": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "faba1ff4e69f61b353284585cf4c9351e3034fa8efdb1b21d4fc5592e820383b",
+          "walker_sha256": "5ebb50efccd214e64a9ec9c7030ce395b282d473150cb072dba65266392f5620"
+        },
+        "ratio_to_teacher": 1.0,
+        "min_passes": 152,
+        "max_lost": 2,
+        "criteria": {
+          "successes": true,
+          "lost": true,
+          "mean_limits": true
+        },
+        "criteria_met": true,
+        "pass": true
+      }
+    },
+    "deep_squat": {
+      "mjlab": {
+        "teacher": {
+          "passes": 158,
+          "trials": 160,
+          "wilson95": [
+            0.955574630432844,
+            0.99656532892276
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "e6b20c16d67794da714fc039ad9b6d90f2aef061e859935f9191fde9670257d6"
+        },
+        "student": {
+          "passes": 158,
+          "trials": 160,
+          "wilson95": [
+            0.955574630432844,
+            0.99656532892276
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "e492aac7606855b96e608183830f8f859f0a7bd38f03dd35c2e35e982b64d829"
+        },
+        "ratio_to_teacher": 1.0,
+        "min_passes": 151,
+        "max_lost": 2,
+        "criteria": {
+          "successes": true,
+          "lost": true,
+          "mean_limits": true
+        },
+        "criteria_met": true,
+        "pass": true,
+        "same_start_states": true
+      },
+      "navsim_training": {
+        "teacher": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "e6b20c16d67794da714fc039ad9b6d90f2aef061e859935f9191fde9670257d6",
+          "walker_sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c"
+        },
+        "student": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "e492aac7606855b96e608183830f8f859f0a7bd38f03dd35c2e35e982b64d829",
+          "walker_sha256": "5ebb50efccd214e64a9ec9c7030ce395b282d473150cb072dba65266392f5620"
+        },
+        "ratio_to_teacher": 1.0,
+        "min_passes": 152,
+        "max_lost": 2,
+        "criteria": {
+          "successes": true,
+          "lost": true,
+          "mean_limits": true
+        },
+        "criteria_met": true,
+        "pass": true
+      },
+      "navsim_infer": {
+        "teacher": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "e6b20c16d67794da714fc039ad9b6d90f2aef061e859935f9191fde9670257d6",
+          "walker_sha256": "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c"
+        },
+        "student": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "failed_mean_limits": [],
+          "onnx_sha256": "e492aac7606855b96e608183830f8f859f0a7bd38f03dd35c2e35e982b64d829",
+          "walker_sha256": "5ebb50efccd214e64a9ec9c7030ce395b282d473150cb072dba65266392f5620"
+        },
+        "ratio_to_teacher": 1.0,
+        "min_passes": 152,
+        "max_lost": 2,
+        "criteria": {
+          "successes": true,
+          "lost": true,
+          "mean_limits": true
+        },
+        "criteria_met": true,
+        "pass": true
+      }
+    }
+  },
+  "changes": {
+    "kick_from_walk": {
+      "mjlab": {
+        "walk_to_skill": {
+          "passes": 159,
+          "trials": 160,
+          "wilson95": [
+            0.9654510136686295,
+            0.9988958682428154
+          ],
+          "lost": 1,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 159,
+            "trials": 160,
+            "wilson95": [
+              0.9654510136686295,
+              0.9988958682428154
+            ],
+            "lost": 1
+          },
+          "ratio_to_teacher": 1.0
+        },
+        "skill_to_walk": {
+          "passes": 159,
+          "trials": 160,
+          "wilson95": [
+            0.9654510136686295,
+            0.9988958682428154
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 159,
+            "trials": 160,
+            "wilson95": [
+              0.9654510136686295,
+              0.9988958682428154
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        }
+      },
+      "navsim_training": {
+        "walk_to_skill": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1.0
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        },
+        "skill_to_walk": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1.0
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        }
+      },
+      "navsim_infer": {
+        "walk_to_skill": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1.0
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        },
+        "skill_to_walk": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1.0
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        }
+      }
+    },
+    "deep_squat": {
+      "mjlab": {
+        "walk_to_skill": {
+          "passes": 157,
+          "trials": 160,
+          "wilson95": [
+            0.9463298875032913,
+            0.9936031492964714
+          ],
+          "lost": 3,
+          "criteria_met": false,
+          "pass": false,
+          "teacher": {
+            "passes": 159,
+            "trials": 160,
+            "wilson95": [
+              0.9654510136686295,
+              0.9988958682428154
+            ],
+            "lost": 1
+          },
+          "ratio_to_teacher": 0.9874213836477987
+        },
+        "skill_to_walk": {
+          "passes": 157,
+          "trials": 160,
+          "wilson95": [
+            0.9463298875032913,
+            0.9936031492964714
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 159,
+            "trials": 160,
+            "wilson95": [
+              0.9654510136686295,
+              0.9988958682428154
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 0.9874213836477987
+        }
+      },
+      "navsim_training": {
+        "walk_to_skill": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1.0
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        },
+        "skill_to_walk": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1.0
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        }
+      },
+      "navsim_infer": {
+        "walk_to_skill": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1.0
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        },
+        "skill_to_walk": {
+          "passes": 160,
+          "trials": 160,
+          "wilson95": [
+            0.976553804467286,
+            1.0
+          ],
+          "lost": 0,
+          "criteria_met": true,
+          "pass": true,
+          "teacher": {
+            "passes": 160,
+            "trials": 160,
+            "wilson95": [
+              0.976553804467286,
+              1.0
+            ],
+            "lost": 0
+          },
+          "ratio_to_teacher": 1.0
+        }
+      }
+    }
+  },
+  "not_evaluated": [],
+  "criteria_met": false,
+  "pass": false
+}

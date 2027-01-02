@@ -1,0 +1,99 @@
+{
+  "export": {
+    "iter": 999,
+    "sha256": "c2322a45da4cefd4f16dce3de8356fb3a3e8180a1f0a9d9f6f905d3a93891fe0",
+    "onnx_sha256": "914ee8c407b4be18156d593d063058fc0a7140624e2e675b8d2dc8724e133ad1",
+    "max_abs_diff": 2.980232238769531e-07,
+    "pass": true,
+    "checks": {
+      "max_abs_diff_below_tolerance": true,
+      "input_shape_B_65": true,
+      "output_shape_B_15": true,
+      "outputs_finite": true,
+      "layout_mouth_v1": true,
+      "task_id_matches": true,
+      "checkpoint_sha256_matches_metadata": true,
+      "mouth_matches_flag": true,
+      "actor_weights_match_file": true
+    },
+    "n_obs": 256
+  },
+  "screen": {
+    "mjlab": {
+      "seeds": [
+        1000,
+        1001
+      ],
+      "aggregate": {
+        "common": {
+          "episodes": 32,
+          "falls": 0,
+          "fall_fraction": 0.0,
+          "other_terminations": 0,
+          "episode_length_s": 8.0,
+          "action_rate_msq": 0.0007117618303027484,
+          "joint_limit_hits_per_episode": 530.0,
+          "joint_limit_frame_fraction": 0.967578125,
+          "reward_sums": {
+            "upright": 1.564437560737133,
+            "body_ang_vel": -0.01458719841320999,
+            "angular_momentum": -2.250511816903611e-07,
+            "dof_pos_limits": -0.40813382528722286,
+            "action_rate_l2": -0.1763804517686367,
+            "soft_landing": -1.0308530548286399e-05,
+            "ground_pick_return_pose_legs": 17.829674780368805,
+            "ground_pick_return_pose_neck": 18.070711374282837,
+            "return_upright": 12.190196454524994,
+            "neck_vel_descent": -0.07900230120867491,
+            "feet_grounded": 23.885603487491608,
+            "feet_flat": -0.039197244303068146,
+            "neck_action_rate_l2": -0.005192529017222114,
+            "joint_torques_l2": -0.009598601813195273,
+            "self_collisions": -0.11875000642612576,
+            "head_impact_penalty": 0.0,
+            "grasp": 6.9848499447107315
+          }
+        },
+        "task": {
+          "min_mouth_height_m": 0.20158106554299593,
+          "head_floor_contact_fraction": 0.0,
+          "envs_with_head_contact_fraction": 0.0,
+          "grasp_trials": 32,
+          "grasp_lost": 0,
+          "grasp_held_2s_without_loss": 0,
+          "grasp_by_object": {
+            "0": {
+              "trials": 9,
+              "held_2s_without_loss": 0
+            },
+            "1": {
+              "trials": 6,
+              "held_2s_without_loss": 0
+            },
+            "2": {
+              "trials": 3,
+              "held_2s_without_loss": 0
+            },
+            "3": {
+              "trials": 5,
+              "held_2s_without_loss": 0
+            },
+            "4": {
+              "trials": 4,
+              "held_2s_without_loss": 0
+            },
+            "5": {
+              "trials": 5,
+              "held_2s_without_loss": 0
+            }
+          },
+          "object_lift_height_m": 0.0003373387735337019,
+          "object_lift_over_5mm_fraction": 0.0,
+          "object_longest_hold_s": 0.0,
+          "object_hold_time_s": 0.0
+        }
+      },
+      "onnx_sha256": "914ee8c407b4be18156d593d063058fc0a7140624e2e675b8d2dc8724e133ad1"
+    }
+  }
+}

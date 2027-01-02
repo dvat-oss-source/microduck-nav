@@ -1,0 +1,23 @@
+{
+ "flat": {
+  "steps": 500,
+  "wall_s": 0.27471831999997676,
+  "sim_s": 10.0,
+  "rtf": 36.40092149661095,
+  "steps_per_s": 1820.0460748305475
+ },
+ "apartment": {
+  "steps": 500,
+  "wall_s": 0.45523285899997745,
+  "sim_s": 10.0,
+  "rtf": 21.96677986287562,
+  "steps_per_s": 1098.338993143781
+ },
+ "machine": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "python": "3.12.3",
+  "mujoco": "3.10.0",
+  "note": "single process, onnxruntime 1 thread; one Sim.step = 20 ms sim time"
+ }
+}
