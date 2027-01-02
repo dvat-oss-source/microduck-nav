@@ -1,0 +1,596 @@
+{
+  "schema": "microduck-a6-footprint-v1",
+  "status": "ready",
+  "created_utc": "2026-11-14T03:37:27.219927+00:00",
+  "created_by": "reports/dev/v5/A6/geometry/measure_footprint.py",
+  "practice_policy": "atlantis_walk",
+  "dynamics": "training",
+  "dynamics_version": "cb8561f6_nominal_v2",
+  "policy_md5": "5e13c5035d1cca4d8cf694c998c86532",
+  "cross_track_quantile": 0.995,
+  "cross_track_quantile_method": "numpy quantile method='higher' over all gate trace samples (no capping)",
+  "cross_track_excursion_p995_m": 0.047497403813231094,
+  "cross_track_n_samples": 4301,
+  "cross_track_source_gate": "reports/dev/v6/P2/c3/rung2_egate/gates/follower_sim_atlantis_walk.json",
+  "cross_track_source_gate_sha256": "3d9342867846b2b0dfa844f253e7344939764e63f1fc453ebc0748bc5009cc9c",
+  "cross_track_worst_rms_m": 0.018833773019358627,
+  "body_frame_hull_m": [
+    [
+      -0.08232062838309154,
+      -0.05988866276388506
+    ],
+    [
+      -0.06199249650835165,
+      -0.08591860799878634
+    ],
+    [
+      -0.04783448535026367,
+      -0.10049481451061268
+    ],
+    [
+      -0.04467537833803146,
+      -0.10286124396777167
+    ],
+    [
+      -0.0399268227001165,
+      -0.10376056248053783
+    ],
+    [
+      -0.02300735933914788,
+      -0.10638030891626374
+    ],
+    [
+      -0.00818238332737195,
+      -0.10754912763130346
+    ],
+    [
+      -0.005959705648744575,
+      -0.107643628759366
+    ],
+    [
+      0.02569655761789684,
+      -0.09768428163370549
+    ],
+    [
+      0.03864575532928763,
+      -0.09216446492468913
+    ],
+    [
+      0.0615108319798001,
+      -0.07001337213712495
+    ],
+    [
+      0.0680728779413129,
+      -0.06234840528380069
+    ],
+    [
+      0.07200944621554212,
+      -0.0456848540566286
+    ],
+    [
+      0.07195896745321373,
+      -0.04205193956704536
+    ],
+    [
+      0.06924768567095213,
+      0.05141662147044873
+    ],
+    [
+      0.06916797681243386,
+      0.05389402260286029
+    ],
+    [
+      0.06833737345987637,
+      0.06641375058362912
+    ],
+    [
+      0.0409189658075938,
+      0.09111768043544358
+    ],
+    [
+      0.03624070162051732,
+      0.09364500529726263
+    ],
+    [
+      0.03011856315003726,
+      0.09694700877853174
+    ],
+    [
+      0.01976052502258374,
+      0.09978384320337624
+    ],
+    [
+      -0.040655277867736386,
+      0.11343791723518262
+    ],
+    [
+      -0.04257555434472504,
+      0.11136408385293015
+    ],
+    [
+      -0.0709634991955754,
+      0.07026188508946273
+    ],
+    [
+      -0.07546499104152841,
+      0.06315022922710868
+    ],
+    [
+      -0.0812366339685585,
+      0.053364220078837676
+    ]
+  ],
+  "hull_vertices": 26,
+  "hull_max_radius_m": 0.12050316462715409,
+  "hull_extent_mm": {
+    "front": 72.00944621554211,
+    "back": 82.32062838309153,
+    "left": 113.43791723518262,
+    "right": 107.64362875936601
+  },
+  "hull_geoms": [
+    "",
+    "left_foot_collision",
+    "right_foot_collision"
+  ],
+  "turn_swept_radius_m": 0.21703360224138127,
+  "turn_swept_radius_measured_m": 0.21703360224138127,
+  "turn_swept_radius_foot_only_v4_method_m": 0.21703360224138127,
+  "turn_sanity": {
+    "turn_ge_hull_radius": true,
+    "hull_radius_applied": false
+  },
+  "turn_probe": {
+    "method": "v4 pure-yaw exact safe levels, 6 s burst, 2 s settle, 400 ticks",
+    "levels_wz": [
+      -1.5,
+      -1.0,
+      0.5,
+      1.0,
+      1.5
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      1000000,
+      1000001,
+      1000002,
+      1000003,
+      1000004,
+      1000005,
+      1000006,
+      1000007
+    ],
+    "falls": 0,
+    "rows": 80
+  },
+  "practice": {
+    "courses": [
+      "straight",
+      "s_bend",
+      "doorway",
+      "u_turn"
+    ],
+    "seeds": [
+      1000000,
+      1000001,
+      1000002,
+      1000003
+    ],
+    "routes": [
+      {
+        "course": "straight",
+        "seed": 1000000,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.017313515159317387,
+        "n_ticks": 740,
+        "sim_time_s": 14.800000000000914,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "straight",
+        "seed": 1000001,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.017920284217065825,
+        "n_ticks": 740,
+        "sim_time_s": 14.800000000000914,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "straight",
+        "seed": 1000002,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.019057512352279784,
+        "n_ticks": 725,
+        "sim_time_s": 14.500000000000867,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "straight",
+        "seed": 1000003,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.01568037489854658,
+        "n_ticks": 1110,
+        "sim_time_s": 22.199999999999868,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "s_bend",
+        "seed": 1000000,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.017594878811895993,
+        "n_ticks": 1125,
+        "sim_time_s": 22.499999999999808,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "s_bend",
+        "seed": 1000001,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.017752405193284058,
+        "n_ticks": 1125,
+        "sim_time_s": 22.499999999999808,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "s_bend",
+        "seed": 1000002,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.017229548756936296,
+        "n_ticks": 1110,
+        "sim_time_s": 22.199999999999868,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "s_bend",
+        "seed": 1000003,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.01708965638170289,
+        "n_ticks": 1135,
+        "sim_time_s": 22.69999999999977,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "doorway",
+        "seed": 1000000,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.017388957427433963,
+        "n_ticks": 1045,
+        "sim_time_s": 20.900000000000126,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "doorway",
+        "seed": 1000001,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.016958765264227255,
+        "n_ticks": 1050,
+        "sim_time_s": 21.000000000000107,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "doorway",
+        "seed": 1000002,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.017636204108948332,
+        "n_ticks": 1040,
+        "sim_time_s": 20.800000000000146,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "doorway",
+        "seed": 1000003,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.01720333239377886,
+        "n_ticks": 1055,
+        "sim_time_s": 21.100000000000087,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "u_turn",
+        "seed": 1000000,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.016582095576604162,
+        "n_ticks": 1540,
+        "sim_time_s": 30.799999999998157,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "u_turn",
+        "seed": 1000001,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.016964812416959515,
+        "n_ticks": 1550,
+        "sim_time_s": 30.999999999998117,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "u_turn",
+        "seed": 1000002,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.01800042642946639,
+        "n_ticks": 1515,
+        "sim_time_s": 30.299999999998256,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      },
+      {
+        "course": "u_turn",
+        "seed": 1000003,
+        "status": "done",
+        "reached": true,
+        "cross_track_rms": 0.017626791520307158,
+        "n_ticks": 1530,
+        "sim_time_s": 30.599999999998197,
+        "fallen": false,
+        "geoms": 5,
+        "geom_names": [
+          "",
+          "",
+          "left_foot_collision",
+          "",
+          "right_foot_collision"
+        ]
+      }
+    ],
+    "route_sim_time_s": 362.699999999995,
+    "route_falls": 0,
+    "collect_dir": "reports/dev/v6/P2/c3_recal/collect_c3"
+  },
+  "provenance": {
+    "sha256": {
+      "reports/dev/v6/P2/c3/rung2_egate/gates/follower_sim_atlantis_walk.json": "3d9342867846b2b0dfa844f253e7344939764e63f1fc453ebc0748bc5009cc9c",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_0.npz": "fd72bbf448b97c6bf1326b975feb7ba5975d7a6cae58b7a43ecbc64bfefe857f",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_0.npz": "51c5a60d6f665ef53312f32eb2ecd36d009bcf67981000641f0adc3815d10ade",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_0.npz": "684d8a85c33142e045f3f2533346a8102b6b0e1a8605ee0ec4ec59dac9f4e1f6",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_0.npz": "f0847add2577106fe987583a4c430f012d3bdbe7d8a499c709978f572e985875",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_1.npz": "87359c18dd2f0417b1fc880459483ab3043ca6ed942798a1449ec065bfc64cb3",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_1.npz": "9d70982cffae0aeb68e445f20944975ac3159c1f6fa29386b9866b5adeea13f5",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_1.npz": "a9f1480c7c2c6829109cb27edb3eae4d4f7f90285ed1b0e60c880a66f5d3f941",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_1.npz": "94edc60bde60639b166a750b95ac5e199f91720f7f0042f1b53823b57aa4c81b",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_2.npz": "0af7ab1a5b5c2a2b8db6d8032d9a719a8c183b8a2f7ffbf15495d75792154419",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_2.npz": "ac533a47429bf8db42b854d13640f769524585aeb34095e3fac7dbed6dcd0586",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_2.npz": "adfcda10d4081b0230fe6d3e9ae41e28bb2aaec87f7cb8cd54060e44585d084f",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_2.npz": "6b3ddf97ed454f4f812fd0b2403d47b35b97eb60f645efd5218740538b054427",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_3.npz": "ef4ef1cd84fd5302d05e3c18ed8361bb07c252debb4e2043d2f4662195c0a24e",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_3.npz": "e32ee5766b0e5ba1aa464e337a8044c3c1fa4fe2c3493f065286a04c1ded8c20",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_3.npz": "73bf69b3fe03b3b5af6b28aef0db70b4115e11934ee89c5c3577db648823f9ba",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_3.npz": "a8699b5d6f4efe9b597801c5bde820fb996889c02bec2073478150c1393103f3",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_4.npz": "676c384c5a21fc6988346e9c0399f77a22d4dbb5903c3d74614573fbc267e6da",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_4.npz": "de5fc5022fe7fa26699b4e27c8ea38d207deaf7917267a55d16bdab5d16b13b1",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_4.npz": "d61a3d654c67887036415f3027e9d48331adf8ac6d33ec27ae7601136ebcef55",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_4.npz": "8cf583fcbfcee39707d7af572093b5db5fb8e27fb92e7ef76aa520014cbbf2f7",
+      "nav/follower.py": "98f0a56cb0d24b9c8e00f9c44bb64504d95b4ed78d4323c771c76b23a48f2073",
+      "nav/follower_eval.py": "d92d1a6014ac4fb1215a5e530656bae29bbfc345783c501ca804ab4325e09c9e",
+      "nav/courses.py": "b6a6472456a8a4164a10b0fc06b6afcef7ec1a978787449b5c248e45a8f1d858",
+      "nav/sim.py": "798ec5c44f3cd8d6be2884fe0f5c93d9366dd33fb1967a73fc6113c114913f05",
+      "nav/episode.py": "a3bf677c821c955a09a2fb590e7d88544af5bb1bc3b4f90e9913075947fdf179",
+      "nav/policies.py": "def0b152df813bd1f3032e48f7e0fe50581f85ca2e641c11817e32d7fef92cc5",
+      "policies.lock.json": "31d48f57337fb0e51eb33da145c27f312aa97b659a2f8716ca6b164db2f193e8",
+      "data/envelope_atlantis_walk.json": "e7a76b64fbd27160ce502622e176898276a12b6ca4a391b0761982ba6d3108dc",
+      "reports/dev/v6/P2/c3_recal/collect_c3/practice_route_hulls.npz": "9278b85f76876c32cb854bde28d6068e952933b9a772068550de066e41860686",
+      "reports/dev/v6/P2/c3_recal/collect_c3/turn_probes.json": "9bdfed5747fd43dfd54a6a010bb01713cbd32d20d062827248b909fdc1c6e96b",
+      "reports/dev/v6/P2/c3_recal/collect_c3/collect_summary.json": "82f39e03b9f5d9f33856709230777f101e5ba45074e7aa3e13f1caeae47076cc",
+      "reports/dev/v6/P2/c3_recal/measure_footprint.py": "513db6ded5f00eaa3318dae573a4f8992772620f175e42e2b1a19bc29d158100",
+      "reports/dev/v6/P2/c3_recal/footprint.py": "e74fd85b02ebdabca036597463bf489935cad940710f8fbfad935fc24b0fa1e1"
+    },
+    "seeds": {
+      "route": [
+        1000000,
+        1000001,
+        1000002,
+        1000003
+      ],
+      "turn": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        1000000,
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007
+      ],
+      "route_courses": [
+        "straight",
+        "s_bend",
+        "doorway",
+        "u_turn"
+      ]
+    },
+    "sim_time_s": {
+      "route": 362.699999999995,
+      "turn": 639.9999999999882
+    },
+    "gate_checks": {
+      "policy": true,
+      "dynamics": true,
+      "passed": true,
+      "n_passed": true,
+      "falls": true,
+      "follower_sha": true,
+      "policy_md5": true,
+      "dynamics_version": true,
+      "default_follower_kw": true
+    },
+    "trace_sha256": {
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_0.npz": "fd72bbf448b97c6bf1326b975feb7ba5975d7a6cae58b7a43ecbc64bfefe857f",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_0.npz": "51c5a60d6f665ef53312f32eb2ecd36d009bcf67981000641f0adc3815d10ade",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_0.npz": "684d8a85c33142e045f3f2533346a8102b6b0e1a8605ee0ec4ec59dac9f4e1f6",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_0.npz": "f0847add2577106fe987583a4c430f012d3bdbe7d8a499c709978f572e985875",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_1.npz": "87359c18dd2f0417b1fc880459483ab3043ca6ed942798a1449ec065bfc64cb3",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_1.npz": "9d70982cffae0aeb68e445f20944975ac3159c1f6fa29386b9866b5adeea13f5",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_1.npz": "a9f1480c7c2c6829109cb27edb3eae4d4f7f90285ed1b0e60c880a66f5d3f941",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_1.npz": "94edc60bde60639b166a750b95ac5e199f91720f7f0042f1b53823b57aa4c81b",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_2.npz": "0af7ab1a5b5c2a2b8db6d8032d9a719a8c183b8a2f7ffbf15495d75792154419",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_2.npz": "ac533a47429bf8db42b854d13640f769524585aeb34095e3fac7dbed6dcd0586",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_2.npz": "adfcda10d4081b0230fe6d3e9ae41e28bb2aaec87f7cb8cd54060e44585d084f",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_2.npz": "6b3ddf97ed454f4f812fd0b2403d47b35b97eb60f645efd5218740538b054427",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_3.npz": "ef4ef1cd84fd5302d05e3c18ed8361bb07c252debb4e2043d2f4662195c0a24e",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_3.npz": "e32ee5766b0e5ba1aa464e337a8044c3c1fa4fe2c3493f065286a04c1ded8c20",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_3.npz": "73bf69b3fe03b3b5af6b28aef0db70b4115e11934ee89c5c3577db648823f9ba",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_3.npz": "a8699b5d6f4efe9b597801c5bde820fb996889c02bec2073478150c1393103f3",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_straight_4.npz": "676c384c5a21fc6988346e9c0399f77a22d4dbb5903c3d74614573fbc267e6da",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_s_bend_4.npz": "de5fc5022fe7fa26699b4e27c8ea38d207deaf7917267a55d16bdab5d16b13b1",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_doorway_4.npz": "d61a3d654c67887036415f3027e9d48331adf8ac6d33ec27ae7601136ebcef55",
+      "reports/dev/v6/P2/c3/rung2_egate/traces/atlantis_walk_u_turn_4.npz": "8cf583fcbfcee39707d7af572093b5db5fb8e27fb92e7ef76aa520014cbbf2f7"
+    },
+    "follower_sha256": "98f0a56cb0d24b9c8e00f9c44bb64504d95b4ed78d4323c771c76b23a48f2073",
+    "measure_source_sha256": "513db6ded5f00eaa3318dae573a4f8992772620f175e42e2b1a19bc29d158100",
+    "comparison_v4": {
+      "source": "reports/dev/v4/nav/a6/calibration.json",
+      "source_sha256": "351769d6e949eaf0024372626cf7cb93244d3527eb7c153147849523fdfcb2a0",
+      "atlantis_walk_lateral_excursion_m": 0.047419731189232046,
+      "atlantis_walk_turn_swept_radius_m": 0.21703360224138127,
+      "note": "v4 values (C1 gates); recorded for comparison only, not used"
+    }
+  }
+}

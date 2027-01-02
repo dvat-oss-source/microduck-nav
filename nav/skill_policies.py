@@ -28,8 +28,10 @@ SKILL_SPECS: dict[str, dict] = {
     "deep_squat": dict(_PHASE, kind="deep_squat", robot="groundcontact", period_s=4.0),
     "bow_deep": dict(_PHASE, kind="bow_deep", robot="groundcontact", period_s=4.0),
     "dance_steps": dict(_PHASE, kind="dance_steps", robot="groundcontact", period_s=1.2),
-    "grasp_v2": dict(_PHASE, kind="grasp_v2", robot="allcollisions", period_s=4.0),
-    "grasp_v3": dict(_PHASE, kind="grasp_v3", robot="allcollisions", period_s=4.0),
+    # grasp: the policy drives the jaw (the exports say mouth="robot"), and the grip needs the mouth
+    # collision shapes of the training (Sim(grasp_object=True)).
+    "grasp_v2": dict(_PHASE, kind="grasp_v2", robot="allcollisions", period_s=4.0, mouth="policy", grip=True),
+    "grasp_v3": dict(_PHASE, kind="grasp_v3", robot="allcollisions", period_s=4.0, mouth="policy", grip=True),
 }
 
 

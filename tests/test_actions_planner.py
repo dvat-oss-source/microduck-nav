@@ -30,14 +30,43 @@ def test_catalog_is_consistent():
     assert len(names) == len(set(names))
     for a in K.CATALOG:
         assert a.impl in {"learned", "heuristic", "nav", "composite", "new_policy", "hardware", "infeasible"}
-        assert a.status in {"verified", "implemented", "spec"}
+        assert a.status in {"verified", "implemented", "experimental", "spec"}
         for t in a.params:
             assert t in ("place", "object")
         if a.impl == "new_policy":
             assert a.training_task, a.name
         if a.status == "verified":
             assert a.factory is not None or a.name == "approach", a.name
-    assert {"jump", "run", "grasp"} <= {a.name for a in K.by_impl("infeasible")}
+    assert {"jump", "run"} <= {a.name for a in K.by_impl("infeasible")}
+    assert K.get("grasp").impl == "new_policy"          # the mouth-v1 models have a jaw motor
+
+
+def test_every_trained_action_can_be_called_and_planned():
+    from nav import policies as pol
+    lock = pol.load_lock()
+    for a in K.CATALOG:
+        if a.impl in ("hardware", "infeasible") or a.name == "head_push":    # no policy
+            assert a.refusal(lock, True)
+            continue
+        assert a.refusal(lock, True) is None, a.name
+        assert a.factory is not None and a.pre is not None and a.eff, a.name
+
+
+def test_experimental_actions_need_the_flag():
+    from nav import policies as pol
+    lock = pol.load_lock()
+    assert K.get("lie_down").status_in(lock) == "experimental"
+    assert K.get("bow_deep").status_in(lock) == "verified"
+    assert K.get("lie_down").refusal(lock, False) and not K.get("bow_deep").refusal(lock, False)
+    # the lock entry alone changes the status
+    lock["dance_steps"]["status"] = "verified"
+    assert K.get("dance_steps").status_in(lock) == "verified"
+    # a plan that the planner makes alone uses none
+    assert TP.make_plan(TP.State(), TP.Goal(facts={"rested"}), lock=lock) is None
+    plan = TP.make_plan(TP.State(), TP.Goal(facts={"rested"}), lock=lock, allow_experimental=True)
+    assert [g.spec_name for g in plan] == ["lie_down"]
+    plan = TP.make_plan(TP.State(), TP.Goal(facts={"squatted"}), lock=lock)
+    assert [g.spec_name for g in plan] == ["deep_squat"]
 
 
 def test_planner_inserts_stand_before_goto():

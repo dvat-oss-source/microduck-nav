@@ -1,0 +1,341 @@
+{
+  "kind": "A6_V5_GEOMETRY_COLLECT",
+  "created_utc": "2026-11-14T03:36:32.708374+00:00",
+  "policy": "atlantis_walk",
+  "dynamics": "training",
+  "route_seeds": [
+    1000000,
+    1000001,
+    1000002,
+    1000003
+  ],
+  "route_courses": [
+    "straight",
+    "s_bend",
+    "doorway",
+    "u_turn"
+  ],
+  "turn_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    1000000,
+    1000001,
+    1000002,
+    1000003,
+    1000004,
+    1000005,
+    1000006,
+    1000007
+  ],
+  "turn_levels": [
+    -1.5,
+    -1.0,
+    0.5,
+    1.0,
+    1.5
+  ],
+  "turn_burst_s": 6.0,
+  "turn_settle_s": 2.0,
+  "routes": [
+    {
+      "course": "straight",
+      "seed": 1000000,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.017313515159317387,
+      "n_ticks": 740,
+      "sim_time_s": 14.800000000000914,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "straight",
+      "seed": 1000001,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.017920284217065825,
+      "n_ticks": 740,
+      "sim_time_s": 14.800000000000914,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "straight",
+      "seed": 1000002,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.019057512352279784,
+      "n_ticks": 725,
+      "sim_time_s": 14.500000000000867,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "straight",
+      "seed": 1000003,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.01568037489854658,
+      "n_ticks": 1110,
+      "sim_time_s": 22.199999999999868,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "s_bend",
+      "seed": 1000000,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.017594878811895993,
+      "n_ticks": 1125,
+      "sim_time_s": 22.499999999999808,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "s_bend",
+      "seed": 1000001,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.017752405193284058,
+      "n_ticks": 1125,
+      "sim_time_s": 22.499999999999808,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "s_bend",
+      "seed": 1000002,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.017229548756936296,
+      "n_ticks": 1110,
+      "sim_time_s": 22.199999999999868,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "s_bend",
+      "seed": 1000003,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.01708965638170289,
+      "n_ticks": 1135,
+      "sim_time_s": 22.69999999999977,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "doorway",
+      "seed": 1000000,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.017388957427433963,
+      "n_ticks": 1045,
+      "sim_time_s": 20.900000000000126,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "doorway",
+      "seed": 1000001,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.016958765264227255,
+      "n_ticks": 1050,
+      "sim_time_s": 21.000000000000107,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "doorway",
+      "seed": 1000002,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.017636204108948332,
+      "n_ticks": 1040,
+      "sim_time_s": 20.800000000000146,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "doorway",
+      "seed": 1000003,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.01720333239377886,
+      "n_ticks": 1055,
+      "sim_time_s": 21.100000000000087,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "u_turn",
+      "seed": 1000000,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.016582095576604162,
+      "n_ticks": 1540,
+      "sim_time_s": 30.799999999998157,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "u_turn",
+      "seed": 1000001,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.016964812416959515,
+      "n_ticks": 1550,
+      "sim_time_s": 30.999999999998117,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "u_turn",
+      "seed": 1000002,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.01800042642946639,
+      "n_ticks": 1515,
+      "sim_time_s": 30.299999999998256,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    },
+    {
+      "course": "u_turn",
+      "seed": 1000003,
+      "status": "done",
+      "reached": true,
+      "cross_track_rms": 0.017626791520307158,
+      "n_ticks": 1530,
+      "sim_time_s": 30.599999999998197,
+      "fallen": false,
+      "geoms": 5,
+      "geom_names": [
+        "",
+        "",
+        "left_foot_collision",
+        "",
+        "right_foot_collision"
+      ]
+    }
+  ],
+  "route_sim_time_s": 362.699999999995,
+  "turn_sim_time_s": 639.9999999999882,
+  "route_falls": 0,
+  "turn_falls": 0,
+  "hull_union_vertices": 26,
+  "policy_envelope_sha256": "e7a76b64fbd27160ce502622e176898276a12b6ca4a391b0761982ba6d3108dc"
+}

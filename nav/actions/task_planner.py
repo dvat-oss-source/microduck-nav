@@ -124,13 +124,16 @@ def apply(spec: K.ActionSpec, s: State, b: dict) -> State:
     return replace(s, facts=frozenset(facts), **upd)
 
 
-def domain(lock: dict | None = None, include=None, exclude=()):
-    """Catalog actions usable for planning (symbolic pre/eff and an executable factory)."""
+def domain(lock: dict | None = None, include=None, exclude=(), allow_experimental=False):
+    """Catalog actions usable for planning (symbolic pre/eff and an executable factory). A plan the planner
+    makes alone uses no experimental action unless allow_experimental is set."""
     out = []
     for a in K.CATALOG:
         if include is not None and a.name not in include:
             continue
         if a.name in exclude:
+            continue
+        if not allow_experimental and a.status_in(lock) == "experimental":
             continue
         if a.name == "approach" or a.available(lock):
             if a.pre or a.eff:
@@ -147,12 +150,19 @@ def ground(spec, objects, places):
         yield tuple(zip(spec.params, combo))
 
 
+# Movement heuristics with side effects on 'at/near': used only for a goal that asks for their own fact.
+MOVES = ("walk_velocity", "walk_distance", "strafe", "back_up", "turn_in_place", "unstick", "orbit", "follow",
+         "push_ball", "walk_rough", "turn_in_place_fast")
+
+
 def make_plan(start: State, goal: Goal, objects=(), places=(), lock=None, max_expansions=20000,
-              include=None, exclude=("walk_velocity", "walk_distance", "strafe", "back_up", "turn_in_place",
-                                     "unstick", "orbit", "follow", "push_ball")):
+              include=None, exclude=None, allow_experimental=False):
     """A* plan (list of Grounded) or None. Movement heuristics with side effects on 'at/near' that the
     goal never asks for are excluded by default to keep plans short and deterministic."""
-    acts = domain(lock, include, exclude)
+    if exclude is None:
+        asked = {f.split(":")[0] for f in goal.facts}
+        exclude = [n for n in MOVES if not asked & {f.split(":")[0] for f in K.get(n).eff.get("add", ())}]
+    acts = domain(lock, include, exclude, allow_experimental)
     grounded = [(a, args) for a in acts for args in ground(a, objects, places)]
     tie = itertools.count()
     frontier = [(goal.distance(start), next(tie), 0.0, start, [])]
@@ -207,7 +217,8 @@ def observe_state(ctx, prev: State | None = None, near_radius=0.35, at_radius=0.
 
 
 # ------------------------------------------------------------------------------ mission language
-_ALIASES = {"look": "look_around", "scan": "look_around", "kick": "kick", "pick": "ground_pick",
+_ALIASES = {"turn": "turn_in_place", "look": "look_around", "scan": "look_around", "kick": "kick",
+            "pick": "ground_pick",
             "get_up": "recover", "goto": "goto", "go": "goto", "dribble": "push_ball"}
 
 

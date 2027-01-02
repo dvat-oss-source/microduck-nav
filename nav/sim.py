@@ -322,7 +322,52 @@ def _bam_servos():
     return mod
 
 
-def build_mouth_model(xml_path: Path, vin: float, robot: str, add_ball: bool = False, dynamics: str = "infer"):
+# The grasp policies trained with other mouth collision shapes and with a small free object.
+GRIP_OBJECT_RADIUS, GRIP_OBJECT_MASS = 0.011, 0.020     # training/objects.py OBJECTS[0]
+GRIP_OBJECT_AHEAD = 0.125                               # m ahead of the trunk at reset (objects.place)
+GRIP_REACH = GRIP_OBJECT_RADIUS + 0.015                 # mouth_tip to object centre while it is held
+GRIP_IMPRATIO = 10.0
+
+
+def _grip_definitions() -> dict:
+    """The mouth shapes of training/objects.py, read without importing it (it needs torch and mjlab)."""
+    import ast
+    path = _pol.NAV_ROOT / "training/objects.py"
+    want = {"SOLREF", "SOLIMP", "MOUTH_MESHES", "_pair", "UPPER_BOXES", "UPPER_LIPS", "LOWER_BOXES",
+            "LOWER_CAPSULES", "add_mouth_shapes"}
+    body = [n for n in ast.parse(path.read_text()).body
+            if (isinstance(n, ast.FunctionDef) and n.name in want)
+            or (isinstance(n, ast.Assign) and any(getattr(t, "id", None) in want for t in n.targets))]
+    names = {"np": np, "mujoco": mujoco}
+    exec(compile(ast.Module(body, []), str(path), "exec"), names)
+    return names
+
+
+def _add_grip(spec: mujoco.MjSpec):
+    """Add the training's mouth shapes and the object. The stock hull meshes stay, so that Sim.set_grip
+    can change between the two sets."""
+    defs = _grip_definitions()
+    hull: list = []
+
+    class Keep:                                  # add_mouth_shapes deletes the hull meshes: record them
+        body = staticmethod(spec.body)
+        delete = staticmethod(hull.append)
+
+    for g in defs["add_mouth_shapes"](Keep):
+        g.condim = 1
+    for i, g in enumerate(hull):
+        g.name = f"mouth_hull_{i}"
+    b = spec.worldbody.add_body(name="grip_object", pos=[0.3, 0.0, GRIP_OBJECT_RADIUS])
+    b.add_freejoint(name="grip_free")
+    g = b.add_geom(name="grip_geom", type=mujoco.mjtGeom.mjGEOM_SPHERE, size=[GRIP_OBJECT_RADIUS, 0, 0],
+                   mass=GRIP_OBJECT_MASS, priority=2, condim=4, rgba=[0.2, 0.8, 0.3, 1])
+    g.friction = [1.2, 0.003, 0.0001]
+    g.solref = list(defs["SOLREF"])
+    g.solimp = [*defs["SOLIMP"], 0.5, 2.0]        # the XML defaults of the two values it leaves out
+
+
+def build_mouth_model(xml_path: Path, vin: float, robot: str, add_ball: bool = False, dynamics: str = "infer",
+                      grip: bool = False):
     """The requested scene around the 15-joint `robot` model, with the training actuators.
 
     Actuators as microduck_rl/scripts/infer_policy.load_mujoco_with_bam (per-joint servo models).
@@ -374,6 +419,8 @@ def build_mouth_model(xml_path: Path, vin: float, robot: str, add_ball: bool = F
         # mass far outside the shell. Set it at the centre, as ball.xml does. build_model keeps the
         # old body: 61/14 results were measured with it.
         spec.body("ball").ipos = [0.0, 0.0, 0.0]
+    if grip:
+        _add_grip(spec)
     targets = []
     for act in spec.actuators:
         tgt = act.target
@@ -434,11 +481,12 @@ class Sim:
     def __init__(self, scene_xml: str = "apartment", policy_key: str = "walk",
                  lock_path=_pol.DEFAULT_LOCK_PATH, ball: bool = False, record: bool = True,
                  allow_rejected: bool = False, dynamics: str = "infer",
-                 robot: str | None = None, mouth_owner: str | None = None):
+                 robot: str | None = None, mouth_owner: str | None = None, grasp_object: bool = False):
         """robot: None (the present 14-joint model, or the training model of a 65/15 initial
         policy) | "walk" | "groundcontact" | "allcollisions" (15-joint models with the jaw).
         mouth_owner: override the ONNX metadata "mouth" ("robot" | "policy") of 65/15 policies.
-        policy_key: a lock key, or the path of a mouth-v1 ONNX file."""
+        policy_key: a lock key, or the path of a mouth-v1 ONNX file.
+        grasp_object: add the 22 mm object and the mouth shapes of the grasp training (jaw model)."""
         from bam.mujoco import MujocoController
 
         self.scene_xml = str(scene_path(scene_xml))
@@ -461,6 +509,8 @@ class Sim:
             peek = self._lock.get(policy_key)
             if (peek is None and policy_key.endswith(".onnx")) or (peek or {}).get("obs_dim") == 65:
                 robot = self._lookup(policy_key).get("robot", "groundcontact")
+        if grasp_object and robot is None:
+            robot = "allcollisions"
         if robot is not None and robot not in MOUTH_ROBOT_XML:
             raise ValueError(f"robot must be None or one of {sorted(MOUTH_ROBOT_XML)}")
         self.robot = robot
@@ -469,7 +519,7 @@ class Sim:
                 Path(self.scene_xml), nominal_vin, add_ball=ball, dynamics=dynamics)
         else:
             self.model, self.bam_model, self._act_names, self._kt, self._R = build_mouth_model(
-                Path(self.scene_xml), nominal_vin, robot, add_ball=ball, dynamics=dynamics)
+                Path(self.scene_xml), nominal_vin, robot, add_ball=ball, dynamics=dynamics, grip=grasp_object)
         self.has_jaw = robot is not None
         self.mouth_cmd = MOUTH_CLOSED
         self.data = mujoco.MjData(self.model)
@@ -532,6 +582,18 @@ class Sim:
             lo, hi = self._geom_world_aabb(g)
             if abs(hi[2]) <= 0.011 and lo[2] > -0.05:
                 self.floor_geoms.add(g)
+
+        self.has_grip, self.grip_on = bool(grasp_object), False
+        if self.has_grip:
+            names = [mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or "" for g in range(m.ngeom)]
+            self._grip_hull = [g for g, n in enumerate(names) if n.startswith("mouth_hull_")]
+            self._grip_shapes = [g for g, n in enumerate(names)
+                                 if n.startswith("mouth_") and n.endswith("_collision")]
+            self._grip_stock = (m.geom_contype[self._grip_hull].copy(), m.geom_conaffinity[self._grip_hull].copy(),
+                                int(m.opt.cone), float(m.opt.impratio))
+            gj = m.joint("grip_free").id
+            self.grip_qadr, self.grip_vadr = int(m.jnt_qposadr[gj]), int(m.jnt_dofadr[gj])
+            self.set_grip(False)
 
         self._sessions: dict = {}
         self.lock_entries_used: dict = {}
@@ -602,11 +664,45 @@ class Sim:
         return self._sessions[key]
 
     def _owner(self, entry: dict) -> str:
-        return self.mouth_owner or (entry.get("metadata_raw") or {}).get("mouth") or "robot"
+        return (self.mouth_owner or entry.get("mouth")
+                or (entry.get("metadata_raw") or {}).get("mouth") or "robot")
+
+    # ------------------------------------------------------------------ grasp object
+    def set_grip(self, on: bool):
+        """Use the mouth shapes and the contact solver of the grasp training, or the stock ones."""
+        m = self.model
+        contype, conaffinity, cone, impratio = self._grip_stock
+        m.geom_contype[self._grip_shapes] = int(on)
+        m.geom_conaffinity[self._grip_shapes] = int(on)
+        m.geom_contype[self._grip_hull] = 0 if on else contype
+        m.geom_conaffinity[self._grip_hull] = 0 if on else conaffinity
+        m.opt.cone = mujoco.mjtCone.mjCONE_ELLIPTIC if on else cone
+        m.opt.impratio = GRIP_IMPRATIO if on else impratio
+        self.grip_on = bool(on)
+
+    def object_pos(self):
+        return self.data.qpos[self.grip_qadr:self.grip_qadr + 3].copy() if self.has_grip else None
+
+    def place_object(self, x: float, y: float):
+        self.data.qpos[self.grip_qadr:self.grip_qadr + 7] = [x, y, GRIP_OBJECT_RADIUS + 0.001, 1, 0, 0, 0]
+        self.data.qvel[self.grip_vadr:self.grip_vadr + 6] = 0.0
+
+    def holding(self) -> bool:
+        """The object is off the floor and in the mouth."""
+        if not self.has_grip:
+            return False
+        p = self.object_pos()
+        return bool(p[2] > GRIP_OBJECT_RADIUS + 0.005
+                    and np.linalg.norm(self.data.site("mouth_tip").xpos - p) <= GRIP_REACH)
 
     def _activate(self, key: str):
         sess, entry = self._session(key)
         self._check_model(key, entry)
+        if getattr(self, "has_grip", False):
+            if entry.get("grip"):
+                self.set_grip(True)
+            elif self.grip_on and not self.holding():     # keep the grip solver while it holds
+                self.set_grip(False)
         self._mouth_layout = entry.get("obs_dim") == 65
         self._action_dim = 15 if self._mouth_layout else 14
         # Model joints this policy observes and drives (all of them, except a 61/14 policy with a jaw).
@@ -672,6 +768,8 @@ class Sim:
         else:
             x, y, theta = (float(v) for v in start_pose)
         init = extra.get("init", "stand")
+        if self.has_grip:
+            self.set_grip(False)
         self._activate(extra.get("policy", self.initial_policy_key))
 
         m, d = self.model, self.data
@@ -710,6 +808,9 @@ class Sim:
             else:
                 bx, by = self._ball_in_front(extra.get("ball_for", "kick_right"))
             self.place_ball(bx, by)
+        if self.has_grip:
+            self.place_object(*extra.get("object_xy", (x + GRIP_OBJECT_AHEAD * math.cos(theta),
+                                                       y + GRIP_OBJECT_AHEAD * math.sin(theta))))
         mujoco.mj_forward(m, d)
         if extra.get("check_spawn", True):
             self._check_spawn()

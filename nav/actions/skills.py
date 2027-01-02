@@ -17,6 +17,7 @@ import math
 
 import numpy as np
 
+from . import behaviors as B
 from . import commands as C
 from .base import FAILURE, RUNNING, SUCCESS, Behavior, Ctx, wrap
 
@@ -221,6 +222,269 @@ class RecoverSkill(Skill):
         return C.empty(), RUNNING
 
 
+# ------------------------------------------------------------------------------ mouth-v1 (65/15) skills
+def _pitch(gt):
+    w, x, y, z = gt.quat / np.linalg.norm(gt.quat)
+    return math.asin(max(-1.0, min(1.0, 2 * (w * y - x * z))))
+
+
+class MouthSkill(Skill):
+    """One 65/15 skill policy on the jaw model: settle on velstand, change to the policy, run it for `seconds`
+    (default: one phase period), change back to velstand, stand `settle_s`, then judge.
+
+    Success = upright at the end and the skill's own measurement (`judge`). The limits are loose versions of the
+    pass marks of training/reports/pass_marks.md: they show that the motion happened, not that it was accepted.
+    A fall is reported as a failure after velstand has tried to get up."""
+    tolerates_fall = True
+
+    def __init__(self, key, seconds=None, settle_s=1.0, name=None):
+        self.key, self.seconds, self.settle_s = key, seconds, float(settle_s)
+        self.name = name or key
+        self.policy = key
+
+    def start(self, ctx):
+        super().start(ctx)
+        sim = ctx.sim
+        self.m, self.recovery, self.phase = {}, None, "run"
+        if not getattr(sim, "has_jaw", False):
+            self.phase, self.reason = "fail", "needs_jaw_model"
+            return
+        ensure_policy(sim, "velstand")
+        self.prepare(ctx)
+        ensure_policy(sim, self.key)
+        self.t_run = ctx.t
+        gt = ctx.gt = sim.ground_truth()
+        self.start_pos, self.start_h = gt.pos3.copy(), float(gt.height)
+        if self.seconds is None:
+            e = sim.policy_entry
+            self.seconds = float(e["period_s"]) * float(e.get("end_phase", 1.0))
+
+    def prepare(self, ctx):
+        pass
+
+    def observe(self, ctx):
+        """Called on every tick of the skill; fill self.m."""
+
+    def judge(self, ctx):
+        """None for success, else the reason."""
+        return None
+
+    def _max(self, key, value):
+        self.m[key] = max(self.m.get(key, value), value)
+
+    def tick(self, ctx):
+        sim, z = ctx.sim, C.empty()
+        if self.phase == "fail":
+            return z, FAILURE
+        if self.phase == "run":
+            self.observe(ctx)
+            if ctx.t - self.t_run >= self.seconds - 1e-9:
+                self.finish(ctx)
+                sim.force_switch("velstand")
+                self.phase, self.t_settle = "settle", ctx.t
+            return z, RUNNING
+        if self.phase == "settle":
+            if ctx.t - self.t_settle < self.settle_s:
+                return z, RUNNING
+            if not is_upright(ctx.gt):
+                self.recovery = RecoverSkill()
+                self.recovery.start(ctx)
+                self.phase = "recover"
+                return z, RUNNING
+            why = self.judge(ctx)
+            return (z, SUCCESS) if why is None else (z, self.fail(why))
+        cmd, st = self.recovery.tick(ctx)
+        if st == RUNNING:
+            return cmd, RUNNING
+        return cmd, self.fail("fell_during_skill" if st == SUCCESS else "fell_and_did_not_get_up")
+
+    def finish(self, ctx):
+        pass
+
+
+class BowDeep(MouthSkill):
+    def __init__(self, key="bow_deep", **kw):
+        super().__init__(key, **kw)
+
+    def observe(self, ctx):
+        self._max("pitch_deg", math.degrees(_pitch(ctx.gt)))
+
+    def judge(self, ctx):
+        return None if self.m["pitch_deg"] >= 18.0 else f"bow_too_small({self.m['pitch_deg']:.0f}deg)"
+
+
+class DeepSquat(MouthSkill):
+    def __init__(self, key="deep_squat", **kw):
+        super().__init__(key, **kw)
+
+    def observe(self, ctx):
+        self._max("drop_mm", 1000 * (self.start_h - float(ctx.gt.height)))
+
+    def judge(self, ctx):
+        return None if self.m["drop_mm"] >= 35.0 else f"squat_too_small({self.m['drop_mm']:.0f}mm)"
+
+
+class DanceSteps(MouthSkill):
+    """Stepping dance, then 2 s on velstand: without the stand the next walk fell in about 8% of trials."""
+
+    def __init__(self, key="dance_steps", seconds=6.0, settle_s=2.0, **kw):
+        super().__init__(key, seconds=float(seconds), settle_s=settle_s, **kw)
+
+    def observe(self, ctx):
+        for side in ("left", "right"):
+            z = float(ctx.sim.data.site(f"{side}_foot").xpos[2])
+            lo = self.m.setdefault(f"{side}_z0", z)
+            up = z - lo > 0.012
+            if up and not self.m.get(f"{side}_up"):
+                self.m[f"{side}_lifts"] = self.m.get(f"{side}_lifts", 0) + 1
+            self.m[f"{side}_up"] = up
+
+    def judge(self, ctx):
+        lifts = min(self.m.get("left_lifts", 0), self.m.get("right_lifts", 0))
+        return None if lifts >= 0.5 * self.seconds else f"too_few_steps({lifts})"
+
+
+class LieDown(MouthSkill):
+    def __init__(self, key="lie_down", **kw):
+        super().__init__(key, **kw)
+
+    def observe(self, ctx):
+        if math.degrees(_pitch(ctx.gt)) >= 65.0:
+            self.m["prone_s"] = self.m.get("prone_s", 0.0) + 0.02
+
+    def judge(self, ctx):
+        s = self.m.get("prone_s", 0.0)
+        return None if s >= 3.0 else f"not_prone({s:.1f}s)"
+
+
+class PickFromWalk(MouthSkill):
+    """Walk, then change to the pick in mid-stride (how it was trained). No object is gripped."""
+
+    def __init__(self, key="pick_from_walk", walk_s=1.5, vx=0.3, **kw):
+        super().__init__(key, **kw)
+        self.walk_s, self.vx = float(walk_s), float(vx)
+
+    def prepare(self, ctx):
+        sim = ctx.sim
+        sim.force_switch("walk")
+        for k in range(int((self.walk_s + 1.0) / 0.02)):
+            gt, _ = sim.step(np.array([self.vx, 0.0, 0.0]))
+            if k * 0.02 >= self.walk_s and gt.lin_vel_body[0] > 0.04 and gt.tilt_rad < 0.3:
+                break
+        sim.switch_policy(self.key, mode="midstride")
+
+    def observe(self, ctx):
+        z = float(ctx.sim.data.site("mouth_tip").xpos[2])
+        self.m["mouth_mm"] = min(self.m.get("mouth_mm", 1e9), 1000 * z)
+
+    def judge(self, ctx):
+        return None if self.m["mouth_mm"] <= 35.0 else f"mouth_too_high({self.m['mouth_mm']:.0f}mm)"
+
+
+class Grasp(MouthSkill):
+    """Grasp policy. The object must be 12.5 cm straight ahead (+-1 cm); nothing steers the robot to it.
+    Needs Sim(grasp_object=True). Success = the object is in the mouth and off the floor at the end."""
+
+    def __init__(self, key="grasp_v2", seconds=8.0, **kw):       # the training episode: one 4 s period, then hold
+        super().__init__(key, seconds=seconds, **kw)
+
+    def prepare(self, ctx):
+        ctx.sim.set_mouth(0.0)            # the mouth command of the training
+
+    def finish(self, ctx):
+        from ..sim import MOUTH_CLOSED
+        ctx.sim.set_mouth(MOUTH_CLOSED)   # keep the jaw shut on what it holds
+
+    def observe(self, ctx):
+        if getattr(ctx.sim, "has_grip", False) and ctx.sim.holding():
+            self.m["held_s"] = self.m.get("held_s", 0.0) + 0.02
+
+    def judge(self, ctx):
+        if not getattr(ctx.sim, "has_grip", False):
+            return "no_grasp_object_in_this_sim"
+        return None if ctx.sim.holding() else f"not_held(longest {self.m.get('held_s', 0.0):.1f}s)"
+
+
+class KickFromWalk(MouthSkill):
+    """Line up behind the ball, walk at it and change to the kick in mid-stride when the ball is 9 cm ahead of the
+    right foot (the training start). Uses the true ball position, as the other ball actions do."""
+
+    def __init__(self, ball="ball", direction=None, key="kick_from_walk", **kw):
+        super().__init__(key, seconds=3.0, name=f"kick_from_walk({ball})", **kw)
+        self.ball, self.direction = ball, direction
+
+    def _rel(self, ctx, heading):
+        """Ball position relative to the right foot: (along, left) in the heading frame."""
+        d = ctx.object_xy(self.ball) - ctx.sim.data.site("right_foot").xpos[:2]
+        c, s = math.cos(heading), math.sin(heading)
+        return float(c * d[0] + s * d[1]), float(-s * d[0] + c * d[1])
+
+    def prepare(self, ctx):
+        sim = ctx.sim
+        self.ball0 = ctx.object_xy(self.ball).copy()
+        pose = sim.ground_truth().pose2
+        h = self.direction if self.direction is not None else math.atan2(self.ball0[1] - pose[1],
+                                                                        self.ball0[0] - pose[0])
+        u = np.array([math.cos(h), math.sin(h)])
+        left = np.array([-u[1], u[0]])
+        stage = self.ball0 - 0.45 * u + 0.042 * left       # the right foot is 4.2 cm right of the trunk
+        staged = False
+        for _ in range(int(20.0 / 0.02)):         # velstand to the stage point, the training walker for the run-in
+            gt = sim.ground_truth()
+            if gt.fallen:
+                break
+            along, side = self._rel(ctx, h)
+            if not staged:
+                twist, staged = B.drive_to(gt.pose2, stage, h, tol=0.05, yaw_tol=0.12)
+                if staged:
+                    sim.force_switch("walk")
+            else:
+                if along <= 0.10 and gt.lin_vel_body[0] > 0.02:
+                    break
+                wz = float(np.clip(2.0 * wrap(h + np.clip(2.5 * side, -0.35, 0.35) - gt.pose2[2]), -0.8, 0.8))
+                twist = np.array([0.3, 0.0, wz], np.float32)
+            sim.step(twist)
+        self.m["lineup_along_m"], self.m["lineup_side_m"] = self._rel(ctx, h)
+        sim.switch_policy(self.key, mode="midstride")
+
+    def judge(self, ctx):
+        self.m["ball_m"] = float(np.linalg.norm(ctx.object_xy(self.ball) - self.ball0))
+        return None if self.m["ball_m"] >= 0.30 else f"ball_moved_{self.m['ball_m']:.2f}m"
+
+
+class CarryWalk(Skill):
+    """Walk `distance` m at 0.15 m/s with the carry walker and the head pose it trained with."""
+
+    def __init__(self, distance=0.5, vx=0.15, key="carry_walk"):
+        self.distance, self.vx, self.key = float(distance), float(vx), key
+        self.name, self.policy = "carry_walk", key
+
+    def start(self, ctx):
+        super().start(ctx)
+        self.m = {}
+        if not getattr(ctx.sim, "has_jaw", False):
+            self.reason = "needs_jaw_model"
+            return
+        ensure_policy(ctx.sim, self.key)
+        p = ctx.sim.ground_truth().pose2
+        self.p0, self.yaw0, self.t_walk = p[:2].copy(), float(p[2]), ctx.t
+
+    def tick(self, ctx):
+        cmd = C.empty()
+        if self.reason:
+            return cmd, FAILURE
+        d = ctx.pose[:2] - self.p0
+        self.m["walked_m"] = float(d[0] * math.cos(self.yaw0) + d[1] * math.sin(self.yaw0))
+        if self.m["walked_m"] >= self.distance:
+            return cmd, SUCCESS
+        if ctx.t - self.t_walk > 4.0 + self.distance / 0.08:
+            return cmd, self.fail(f"walk_timeout({self.m['walked_m']:.2f}m)")
+        cmd[0] = self.vx
+        cmd[2] = float(np.clip(1.5 * wrap(self.yaw0 - ctx.pose[2]), -0.8, 0.8))
+        cmd[3:7] = ctx.sim.policy_entry.get("head_pose", (0.0, 0.0, 0.0, 0.0))
+        return cmd, RUNNING
+
+
 class _FSMSkill(Skill):
     """Base for skills that delegate to nav.fsm.NavFSM (planner + follower + localizer)."""
     policy = None
@@ -324,7 +588,11 @@ class LocalizeSkill(_FSMSkill):
         self.fsm.localization_events.append(dict(t=ctx.t, event="localize_begin"))
         self._last_cmd = np.zeros(3)
         self._view, self._t_view, self._cam_ticks, self._misses = None, -math.inf, 0, {}
-        self._cam0 = self._camera_yaw(ctx.sim.default_pose)     # head_camera looks backwards: about pi
+        from ..sim import NON_MOUTH
+        home = ctx.sim.default_pose
+        if getattr(ctx.sim, "has_jaw", False):
+            home = home[NON_MOUTH]
+        self._cam0 = self._camera_yaw(home)                     # head_camera looks backwards: about pi
         self._aimed = False
 
     def _camera_yaw(self, q):

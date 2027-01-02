@@ -11,6 +11,7 @@ Per step of a mission:
 """
 from __future__ import annotations
 
+import functools
 import math
 import os
 from dataclasses import dataclass, field
@@ -52,6 +53,32 @@ def open_floor_map(sim, sigma, half=2.0, res=0.02):
                                decay_k=5.0))
     gm.footprint, gm.footprint_fingerprint = _attach_footprint(gm)       # the follower needs it
     return gm
+
+
+def _without_mouth(sim):
+    """The estimator and its learned odometry read 14 joints. On the jaw model, build them without the mouth."""
+    if not getattr(sim, "has_jaw", False):
+        return sim
+    from ..sim import NON_MOUTH
+
+    class View:
+        joint_qpos_indices = [sim.joint_qpos_indices[i] for i in NON_MOUTH]
+        joint_qvel_indices = [sim.joint_qvel_indices[i] for i in NON_MOUTH]
+
+        def __getattr__(self, name):
+            return getattr(sim, name)
+
+    return View()
+
+
+@functools.lru_cache(maxsize=2)
+def _stock_kinematics(scene_xml):
+    """FK of the 14-joint model. The fiducial camera renders with that model, whose head camera is rolled 90 deg
+    and sits 12 mm further forward than on the jaw model."""
+    from ..localization import RobotKinematics
+    from ..sim import build_model
+    m = build_model(Path(scene_xml), 7.4, dynamics="training")[0]
+    return RobotKinematics(m, [int(m.jnt_qposadr[m.actuator_trnid[i, 0]]) for i in range(m.nu)])
 
 
 class NavStack:
@@ -121,7 +148,9 @@ class NavStack:
         if mode == LEARNED_MODE:
             loc_params.update(learned_model_dir=str(ROOT / "data" / "learned_odom"),
                               learned_sha256=LEARNED_ODOM_SHA256)
-        loc = Localizer(ctx.sim, mode=mode, seed=seed, **loc_params)
+        loc = Localizer(_without_mouth(ctx.sim), mode=mode, seed=seed, **loc_params)
+        if getattr(ctx.sim, "has_jaw", False):
+            loc.kin = _stock_kinematics(ctx.sim.scene_xml)
         loc.reset(tuple(ctx.gt.pose2) if prior is None else tuple(prior))
         follower = RPPFollower(self.env, gridmap=self.gridmap)
         return NavFSM(ctx.sim, self.gridmap, self.primitives, follower, loc)
@@ -138,8 +167,10 @@ class NavStack:
 
 class Executor:
     def __init__(self, sim, objects=None, places=None, nav=None, recover=True, max_recoveries=3,
-                 estimate=None, lock=None, on_step=None):
+                 estimate=None, lock=None, on_step=None, handback=None):
+        """handback: after an action run by name, give control back to velstand (default: on the jaw model)."""
         self.sim = sim
+        self.handback = getattr(sim, "has_jaw", False) if handback is None else bool(handback)
         self.ctx = Ctx(sim, gt=sim.ground_truth(), estimate=estimate, objects=dict(objects or {}),
                        places=dict(places or {}), nav=nav)
         self.recover, self.max_recoveries = recover, int(max_recoveries)
@@ -150,17 +181,30 @@ class Executor:
     # ---------------------------------------------------------------- construction helpers
     @classmethod
     def for_scene(cls, scene="flat", policy="velstand", seed=0, start_pose=(0.0, 0.0, 0.0), ball=None,
-                  nav_policy=None, places=None, morphology="allcollisions", **kw):
-        """Skill-morphology Sim (every body collides, as on the real robot and in velstand's training)."""
-        from ..skills import skill_sim
-        sim = skill_sim(scene, policy, dynamics="training", robot=morphology, ball=ball is not None)
+                  nav_policy=None, places=None, morphology="allcollisions", jaw=True, obj=None, **kw):
+        """Skill-morphology Sim (every body collides, as on the real robot and in velstand's training).
+
+        jaw=True: the 15-joint model, which runs the 61/14 walkers and every 65/15 skill. jaw=False: the
+        14-joint model the older measurements used.
+        obj: (x, y) of the small grasp object, or True for the training spot ahead of the robot."""
         extra = {"policy": policy}
+        if jaw:
+            from ..sim import Sim
+            sim = Sim(scene, policy, dynamics="training", robot=morphology, ball=ball is not None,
+                      grasp_object=obj is not None)
+            if obj is not None and obj is not True:
+                extra["object_xy"] = tuple(obj)
+        else:
+            from ..skills import skill_sim
+            sim = skill_sim(scene, policy, dynamics="training", robot=morphology, ball=ball is not None)
         if ball is not None:
             extra["ball_xy"] = tuple(ball)
         sim.reset(seed, start_pose=start_pose, extra=extra)
         objects = {}
         if ball is not None:
             objects["ball"] = lambda: sim.ball_pos()[:2].copy()
+        if obj is not None:
+            objects["object"] = lambda: sim.object_pos()[:2].copy()
         nav = NavStack(sim, nav_policy) if nav_policy else None
         pl = dict(places or {})
         if nav is not None:
@@ -202,15 +246,43 @@ class Executor:
         self.state = TP.observe_state(self.ctx, self.state)
         return res.ok
 
+    def hand_back(self):
+        """Control goes back to velstand, unless the robot is seated or down (that policy holds the posture)."""
+        if not self.handback or self.sim.policy_key == "velstand":
+            return
+        gt = self.sim.ground_truth()
+        if not gt.fallen and gt.height >= 0.085:
+            self.sim.force_switch("velstand")
+
+    def run_action(self, name, allow_experimental=True, max_time=120.0, **params) -> RunResult:
+        """Run one catalog action by name; a direct call, so its preconditions are not planned."""
+        spec = TP.K.get(name)
+        why = spec.refusal(self.lock, allow_experimental)
+        if why:
+            return RunResult(FAILURE, why, self.ctx.t, self.ctx.log)
+        args = tuple((t, params.pop(t)) for t in spec.params if t in params)
+        missing = [t for t in spec.params if t not in dict(args)]
+        if missing:
+            return RunResult(FAILURE, f"{name} needs {missing[0]}=...", self.ctx.t, self.ctx.log)
+        self.last_skill = skill = TP.Grounded(name, args, tuple(params.items())).make()
+        res = self.run(skill, max_time)
+        self.hand_back()
+        self.state = TP.observe_state(self.ctx, self.state)
+        if res.ok and spec.eff:
+            self.state = TP.apply(spec, self.state, dict(args))
+        return res
+
     def run_grounded(self, g: TP.Grounded, max_time=120.0) -> RunResult:
         res = self.run(g.make(), max_time)
+        self.hand_back()
         if res.ok:
             spec = g.spec
             self.state = TP.apply(spec, TP.observe_state(self.ctx, self.state), g.binding()) \
                 if spec.eff else TP.observe_state(self.ctx, self.state)
         return res
 
-    def run_mission(self, mission, max_time_per_step=120.0) -> RunResult:
+    def run_mission(self, mission, max_time_per_step=120.0, allow_experimental=True) -> RunResult:
+        """allow_experimental covers the steps the mission names; planned prerequisites never use one."""
         steps = TP.parse_mission(mission) if isinstance(mission, str) else list(mission)
         executed, recoveries = [], 0
         objects, places = list(self.ctx.objects), list(self.ctx.places)
@@ -228,6 +300,9 @@ class Executor:
                     res = self.run(Wait(step.kwargs.get("seconds", 1.0)))
                     executed.append(step.text)
                     break
+                why = TP.K.get(step.action).refusal(self.lock, allow_experimental)
+                if why:
+                    return RunResult(FAILURE, why, self.ctx.t, self.ctx.log, recoveries, executed)
                 try:
                     pre = TP.step_prerequisites(step, self.state, objects, places, self.lock)
                 except RuntimeError as e:
@@ -250,14 +325,15 @@ class Executor:
                                  self.ctx.log, recoveries, executed)
         return RunResult(SUCCESS, None, self.ctx.t, self.ctx.log, recoveries, executed)
 
-    def achieve(self, goal: TP.Goal, max_time_per_step=120.0) -> RunResult:
+    def achieve(self, goal: TP.Goal, max_time_per_step=120.0, allow_experimental=False) -> RunResult:
         """Goal-directed: plan the whole chain with A*, execute, replan after falls."""
         executed, recoveries = [], 0
         for _ in range(self.max_recoveries + 1):
             self.state = TP.observe_state(self.ctx, self.state)
             if goal.satisfied(self.state):
                 return RunResult(SUCCESS, None, self.ctx.t, self.ctx.log, recoveries, executed)
-            plan = TP.make_plan(self.state, goal, list(self.ctx.objects), list(self.ctx.places), self.lock)
+            plan = TP.make_plan(self.state, goal, list(self.ctx.objects), list(self.ctx.places), self.lock,
+                                allow_experimental=allow_experimental)
             if plan is None:
                 return RunResult(FAILURE, f"no plan from {self.state}", self.ctx.t, self.ctx.log, recoveries,
                                  executed)

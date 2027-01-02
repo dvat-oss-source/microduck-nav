@@ -73,10 +73,11 @@ class TurnInPlace(Behavior):
     name = "turn_in_place"
     channels = frozenset({"twist"})
 
-    def __init__(self, angle=None, heading=None, tol=math.radians(8), kp=2.0):
+    def __init__(self, angle=None, heading=None, tol=math.radians(8), kp=2.0, wz_max=WZ_MAX):
         if (angle is None) == (heading is None):
             raise ValueError("give exactly one of angle / heading")
         self.angle, self.heading, self.tol, self.kp = angle, heading, float(tol), float(kp)
+        self.wz_max = float(wz_max)
 
     def start(self, ctx):
         super().start(ctx)
@@ -94,7 +95,7 @@ class TurnInPlace(Behavior):
             self.hold = 0
         if self.elapsed(ctx) > self.timeout_s:
             return Partial(twist=_zero_twist()), self.fail("turn_timeout")
-        wz = float(np.clip(self.kp * err, -WZ_MAX, WZ_MAX))
+        wz = float(np.clip(self.kp * err, -self.wz_max, self.wz_max))
         if abs(wz) < 0.5 and abs(err) >= self.tol:      # below ~0.5 rad/s the gait barely turns
             wz = math.copysign(0.5, err)
         return Partial(twist=np.array([0.0, 0.0, wz], np.float32)), RUNNING

@@ -1,0 +1,13 @@
+<mujoco model="flat_apartment_ball_diagnostic">
+  <!-- Benchmark apartment ball geometry and inertial parameters; the free body
+       origin is on the floor and the sphere center is 4 cm above it. -->
+  <include file="robot_walk.xml"/>
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 0.05"/>
+    <body name="ball" pos="5 5 0">
+      <freejoint name="ball_free"/>
+      <geom name="ball_geom" type="sphere" size="0.040" pos="0 0 0.040"
+            contype="1" conaffinity="1" mass="0.025"/>
+    </body>
+  </worldbody>
+</mujoco>

@@ -30,7 +30,7 @@ policy shares one 61D observation layout, so all of them can be swapped at runti
 | `walk_velocity` | locomotion | heuristic | verified | velstand | - |
 | `walk_distance` | locomotion | heuristic | verified | velstand | - |
 | `strafe` | locomotion | heuristic | verified | velstand | - |
-| `back_up` | locomotion | heuristic | verified | velstand | - |
+| `back_up` | locomotion | heuristic | experimental | velstand | - |
 | `turn_in_place` | locomotion | heuristic | verified | velstand | - |
 | `turn_toward` | locomotion | heuristic | verified | velstand | - |
 | `orbit` | locomotion | heuristic | verified | velstand | - |
@@ -38,42 +38,44 @@ policy shares one 61D observation layout, so all of them can be swapped at runti
 | `unstick` | locomotion | heuristic | implemented | velstand | - |
 | `patrol` | locomotion | composite | verified | velstand | - |
 | `explore` | locomotion | composite | verified | velstand | - |
-| `walk_rough` | locomotion | learned | spec | velocity_hard | Mjlab-Velocity-HardRough-MicroDuck |
-| `turn_in_place_fast` | locomotion | new_policy | spec | turn_fast | Mjlab-TurnInPlace-Flat-MicroDuck |
-| `carry_walk` | locomotion | new_policy | spec | carry_walk | Mjlab-CarryWalk-Flat-MicroDuck |
+| `walk_rough` | locomotion | learned | experimental | velocity_hard | Mjlab-Velocity-HardRough-MicroDuck |
+| `turn_in_place_fast` | locomotion | new_policy | experimental | turn_fast | Mjlab-TurnInPlace-Flat-MicroDuck |
+| `carry_walk` | locomotion | new_policy | verified | carry_walk | Mjlab-CarryWalk-Flat-MicroDuck |
 | `sit` | posture | learned | verified | sitstand | Mjlab-SitStand-Flat-MicroDuck |
 | `stand` | posture | learned | verified | sitstand, velstand | Mjlab-SitStand-Flat-MicroDuck |
 | `recover` | posture | learned | verified | velstand, stand | Mjlab-VelStand-Rough-Backlash-MicroDuck |
 | `lean` | posture | heuristic | verified | velstand | - |
-| `crouch` | posture | heuristic | implemented | velstand | - |
-| `lie_down` | posture | new_policy | spec | lie_down | Mjlab-LieDown-Flat-MicroDuck |
+| `crouch` | posture | heuristic | implemented | deep_squat | - |
+| `lie_down` | posture | new_policy | experimental | lie_down | Mjlab-LieDown-Flat-MicroDuck |
 | `look_at` | gaze | heuristic | verified | velstand | - |
 | `look_around` | gaze | heuristic | verified | velstand | - |
-| `localize` | gaze | nav | implemented | velstand | - |
+| `localize` | gaze | nav | verified | velstand | - |
 | `nod` | gaze | heuristic | verified | velstand | - |
 | `shake_head` | gaze | heuristic | verified | velstand | - |
 | `tilt_head` | gaze | heuristic | verified | velstand | - |
 | `kick` | manipulation | nav | verified | velstand, kick_right, kick_left | Mjlab-BallKick-Flat-MicroDuck |
 | `kick_in_place` | manipulation | learned | verified | kick_right | Mjlab-BallKick-Flat-MicroDuck |
-| `push_ball` | manipulation | heuristic | verified | velstand | - |
+| `push_ball` | manipulation | heuristic | experimental | velstand | - |
 | `ground_pick` | manipulation | learned | verified | pick | Mjlab-GroundPick-Flat-MicroDuck |
-| `kick_from_walk` | manipulation | new_policy | spec | kick_from_walk | Mjlab-KickFromWalk-Flat-MicroDuck |
+| `kick_from_walk` | manipulation | new_policy | verified | kick_from_walk | Mjlab-KickFromWalk-Flat-MicroDuck |
+| `pick_from_walk` | manipulation | new_policy | experimental | pick_from_walk, walk | Mjlab-PickFromWalk-Flat-MicroDuck |
+| `grasp` | manipulation | new_policy | experimental | grasp_v2 | Mjlab-GraspV2-Flat-MicroDuck |
+| `grasp_v3` | manipulation | new_policy | experimental | grasp_v3 | Mjlab-GraspV3-Flat-MicroDuck |
 | `head_push` | manipulation | new_policy | spec | head_push | Mjlab-HeadPush-Flat-MicroDuck (proposed) |
 | `roulade` | acrobatic | learned | verified | roulade | Mjlab-Roulade-Flat-MicroDuck |
 | `spin_roller` | acrobatic | hardware | spec | - | Mjlab-Spin-Flat-MicroDuck |
 | `swizzle_roller` | locomotion | hardware | spec | - | Mjlab-Velocity-Swizzle-MicroDuck |
 | `crouch_glide_roller` | acrobatic | hardware | spec | - | Mjlab-RollerCrouch-Flat-MicroDuck |
 | `bow` | expressive | heuristic | verified | velstand | - |
-| `bow_deep` | expressive | new_policy | spec | bow_deep | Mjlab-Bow-Flat-MicroDuck |
+| `bow_deep` | expressive | new_policy | verified | bow_deep | Mjlab-Bow-Flat-MicroDuck |
 | `wiggle` | expressive | heuristic | verified | velstand | - |
 | `dance` | expressive | heuristic | verified | velstand | - |
-| `dance_steps` | expressive | new_policy | spec | dance_steps | Mjlab-DanceSteps-Flat-MicroDuck |
+| `dance_steps` | expressive | new_policy | experimental | dance_steps | Mjlab-DanceSteps-Flat-MicroDuck |
 | `celebrate` | expressive | heuristic | verified | velstand | - |
 | `greet` | expressive | heuristic | verified | velstand | - |
-| `deep_squat` | expressive | new_policy | spec | deep_squat | Mjlab-DeepSquat-Flat-MicroDuck |
+| `deep_squat` | expressive | new_policy | verified | deep_squat | Mjlab-DeepSquat-Flat-MicroDuck |
 | `jump` | acrobatic | infeasible | implemented | - | - |
 | `run` | locomotion | infeasible | implemented | - | - |
-| `grasp` | manipulation | infeasible | implemented | - | - |
 | `climb_stairs_tall` | locomotion | infeasible | implemented | - | - |
 
 Status meanings:
@@ -144,3 +146,9 @@ If this checkout lacks the gate file, `NavStack` uses `$MICRODUCK_ROOT/nav/repor
 and for the hash-pinned A6 footprint calibration. The atlantis_walk follower gate was produced by an older
 `follower.py`. Interactive missions reuse its recorded closed-loop sigma and flag `stale_gate` in the
 provenance. Benchmarks should rerun `tools/follower_sim_gate.py`.
+
+## Run by name
+
+`python -m nav.actions list` shows each action and policy; `python -m nav.actions NAME [key=value ...]` runs one.
+Actions that need the motorised jaw run on the 15-joint "mouth-v1" model; the executor hands control back to
+`velstand` after them. Results, status and known limits: section "Skills" in README.md.

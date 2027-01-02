@@ -115,3 +115,33 @@ from tools import measure_actions as M  # noqa: E402
 def test_heuristic_limits(name):
     result = M.measure(name, seeds=range(10))
     assert result["result"] == "pass", M.describe(result)
+
+
+# ---------------------------------------------------------------- mouth-v1 skills by name, on the one jaw sim
+@pytest.mark.parametrize("name", ["bow_deep", "deep_squat", "dance_steps", "carry_walk"])
+def test_skill_by_name_then_velstand_and_walk(ex, name):
+    _ok(ex, S.BehaviorSkill(B.Stop(0.5)))
+    r = ex.run_action(name)
+    assert r.ok, (name, r.status, r.reason)
+    assert ex.sim.policy_key == "velstand" and not ex.ctx.gt.fallen
+    _ok(ex, S.BehaviorSkill(B.WalkDistance(0.2, speed=0.25)))
+
+
+def test_kick_from_walk_by_name():
+    from nav.actions import worlds
+    out = worlds.run("kick_from_walk", seed=0)
+    assert out["success"] and not out["fell"] and out["walk_after"], out
+
+
+def test_grasp_sim_swaps_the_mouth_shapes():
+    import numpy as np
+    from nav.sim import Sim
+    s = Sim("flat", "velstand", dynamics="training", grasp_object=True, record=False)
+    s.reset(0, start_pose=(0.0, 0.0, 0.0))
+    assert len(s._grip_shapes) == 19 and len(s._grip_hull) == 3
+    assert not s.grip_on and not s.model.geom_contype[s._grip_shapes].any()
+    s.force_switch("grasp_v2")
+    assert s.grip_on and s._owner(s.policy_entry) == "policy"
+    assert np.all(s.model.geom_contype[s._grip_hull] == 0)
+    s.force_switch("velstand")
+    assert not s.grip_on

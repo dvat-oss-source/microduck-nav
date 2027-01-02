@@ -1,0 +1,181 @@
+{
+ "_status": "DERIVED from the independent apartment_long route (gate seeds 0..4); no placeholders",
+ "_provenance": {
+  "route": "tools/localization_gate.py --route apartment_long (run_apartment_long_learned.py)",
+  "derivation_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "validation_seeds": [
+   1000000,
+   1000001,
+   1000002
+  ],
+  "rules": [
+   "[combined] Derive the stop-and-look constants from the independent apartment_long route ONLY.",
+   "",
+   "Inputs: the run directory written by run_apartment_long_learned.py. Derivation seeds 0..4 are the gate's own seeds",
+   "(tools/localization_gate.py --route apartment_long). An optional validation directory (held-out seeds 1000000+) is",
+   "evaluated for reporting only and never enters a choice. No benchmark episode, seed file or fork is read.",
+   "",
+   "Rules (written verbatim into convergence_threshold.json _provenance):",
+   " convergence (50 Hz ticks, learned+fiducial localizer; age = time since the last accepted fiducial update):",
+   "   over grids A in 0.5..20 s (fix age), Txy in 1e-5..1e-1 m^2 (trace P_xy), Tyaw in 1e-6..1e-1 rad^2 (P_yaw),",
+   "   a triple is feasible when, over the ticks with age<=A, trace<=Txy and P_yaw<=Tyaw:",
+   "     p95 |true xy error| <= 0.050 m   (original terminal xy limit)",
+   "     p95 |true yaw error| <= 10 deg  (original terminal yaw limit)",
+   "     every derivation seed contributes at least one selected tick.",
+   "   Choice: the feasible triple with the most selected ticks (largest coverage at the unchanged limits);",
+   "   ties: smaller Txy, then smaller A, then smaller Tyaw. Grid search on every 5th tick (10 Hz).",
+   " look (from continuous in-place turn calibration on the same route, plus the head camera):",
+   "   tol_rad = hfov / 4: the look ends when the heading is within a quarter of the horizontal field of view of the",
+   "             target, so the marker stays in the central half of the frame (camera intrinsics, not route data).",
+   "   burst_s = median over calibrated turns of the time a continuous rot[+-1] turn needs to reach tol_rad, rounded up",
+   "             to 0.1 s (the first re-decision happens when the walker would first have reached the tolerance).",
+   "   yaw_per_burst = mean |GT dyaw| after burst_s over the calibrated turns.",
+   "   sweep_increment_rad = hfov / 2 (adjacent looks overlap);  sweep_max_rad = 2 * sweep_increment_rad.",
+   "   max_looks = number of default sweep positions = 2 * round(sweep_max / sweep_increment) = 4.",
+   "   max_bursts_per_look = 2 * ceil(sweep_increment / yaw_per_burst)  (2x margin for overshoot and reversal).",
+   "   max_reapproaches = max_looks (one re-approach per look).",
+   "   settle_s = 2 camera periods = 2 / camera_hz (a full frame must be observed while still).",
+   "   budget_s = 20.0 (the original localization budget, kept; the worst-case look time is recorded and the deadline",
+   "              enforces the budget when it exceeds it)."
+  ],
+  "convergence_search": {
+   "grid_A_s": [
+    0.5,
+    20.0
+   ],
+   "grid_Txy_m2": [
+    1e-05,
+    0.1
+   ],
+   "grid_Tyaw_rad2": [
+    1e-06,
+    0.1
+   ],
+   "stride_ticks": 5,
+   "chosen": {
+    "A": 10.0,
+    "Txy": 0.000630957344480193,
+    "Ty": 0.0005623413251903491
+   },
+   "p95_on_grid": {
+    "xy_m": 0.030123813395622666,
+    "yaw_rad": 0.008067994587304029
+   }
+  },
+  "convergence_stats": {
+   "n_ticks_selected": 60720,
+   "n_ticks_total": 62185,
+   "p50_xy_m": 0.012408393533404226,
+   "p95_xy_m": 0.030426032060025813,
+   "max_xy_m": 0.04567528270906427,
+   "p95_yaw_deg": 0.46122420984448104,
+   "max_yaw_deg": 1.0335577503892133,
+   "selected_per_seed": {
+    "0": 11321,
+    "1": 11851,
+    "2": 12101,
+    "3": 12821,
+    "4": 12626
+   }
+  },
+  "turn_calibration": {
+   "n_turns": 10,
+   "t_to_tol_s": {
+    "median": 0.4,
+    "min": 0.30000000000000004,
+    "max": 1.3
+   },
+   "yaw_at_burst_s_mean_abs": 0.21753018393770285,
+   "dyaw_at_1s": [
+    0.39762355711200126,
+    -0.9881411631328625,
+    0.3302878858259457,
+    -0.9691118845097861,
+    0.22202259905276733,
+    -0.9159156455994162,
+    0.09467850936127764,
+    -0.837105643482615,
+    0.4518689418648121,
+    -1.0615480204644072
+   ],
+   "dyaw_at_2p5s": [
+    1.105254283995615,
+    -2.613538594490305,
+    1.186720379405335,
+    -2.523446977133082,
+    0.8861109572619421,
+    -2.5128195675223814,
+    0.09703626779502317,
+    -2.471010777791674,
+    1.4328748128851618,
+    -2.7669391011587283
+   ]
+  },
+  "camera": {
+   "camera_hz": 5.0,
+   "fovy_deg": 45.0,
+   "hfov_rad": 1.009191289973297
+  },
+  "derived_look": {
+   "sweep_increment_rad": 0.5045956449866486,
+   "sweep_max_rad": 1.009191289973297,
+   "max_looks": 4,
+   "max_bursts_per_look": 6,
+   "worst_case_look_time_s": 11.200000000000001,
+   "budget_s": 20.0,
+   "worst_case_within_budget": true
+  },
+  "run_dir": "~/microduck/nav/reports/dev/v5/A3/combined/evidence2/derivation",
+  "validation_check_not_used_for_choice": [
+   {
+    "seed": 1000000,
+    "flagged_ticks": 12042,
+    "total_ticks": 12410,
+    "p95_xy_m": 0.0326509912128937,
+    "p95_yaw_deg": 0.5044209112825002,
+    "max_xy_m": 0.04409865938051669,
+    "flagged_over_50mm": 0
+   },
+   {
+    "seed": 1000001,
+    "flagged_ticks": 11691,
+    "total_ticks": 12000,
+    "p95_xy_m": 0.019834434363540925,
+    "p95_yaw_deg": 0.43674891069583166,
+    "max_xy_m": 0.032011287807188746,
+    "flagged_over_50mm": 0
+   },
+   {
+    "seed": 1000002,
+    "flagged_ticks": 12472,
+    "total_ticks": 12900,
+    "p95_xy_m": 0.03245773452218377,
+    "p95_yaw_deg": 0.48174173937639736,
+    "max_xy_m": 0.042127391865688944,
+    "flagged_over_50mm": 0
+   }
+  ]
+ },
+ "convergence": {
+  "xy_trace_m2": 0.000630957344480193,
+  "yaw_var_rad2": 0.0005623413251903491,
+  "max_fix_age_s": 10.0
+ },
+ "look": {
+  "sweep_increment_rad": 0.5045956449866486,
+  "sweep_max_rad": 1.009191289973297,
+  "tol_rad": 0.2522978224933243,
+  "burst_s": 0.4,
+  "settle_s": 0.4,
+  "max_bursts_per_look": 6,
+  "max_looks": 4,
+  "max_reapproaches": 4,
+  "budget_s": 20.0
+ }
+}
